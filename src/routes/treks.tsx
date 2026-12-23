@@ -1,7 +1,8 @@
+import { fetchTreks } from "@/lib/live-treks";
 import { useMemo, useRef } from "react";
 import { Mountain, Search, SlidersHorizontal, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { treks, type Trek } from "@/lib/trek-data";
+import { type Trek } from "@/lib/trek-data";
 
 import heroAsset from "@/assets/rawhikers-hero.png.asset.json";
 import trailAsset from "@/assets/rawhikers-trail.png.asset.json";
@@ -14,12 +15,14 @@ import { z } from "zod";
 import { filterTreks } from "@/lib/trek-rules";
 
 export const Route = createFileRoute("/treks")({
+loader: () => fetchTreks(),
 validateSearch: z.object({ q: z.string().optional(), month: z.string().optional(), difficulty: z.string().optional(), season: z.string().optional(), region: z.string().optional(), duration: z.string().optional(), price: z.string().optional(), sort: z.string().optional() }),
 head: () => ({ meta: [{ title: "Explore Treks | RawHikers" }, { name: "description", content: "Search and compare 12 trekking routes by region, season, difficulty, duration and price." }, { property: "og:title", content: "Explore Treks | RawHikers" }, { property: "og:description", content: "Search and compare 12 trekking routes by region, season, difficulty, duration and price." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 component: Explore,
 });
 
 function Explore() {
+  const treks = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const params = useMemo(() => new URLSearchParams(Object.entries(search).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== "")), [search]);
@@ -30,7 +33,7 @@ function Explore() {
   const q = params.get("q") || "";
   const selected = (key: string) => params.get(key) || "";
   const set = (key: string, val: string) => { const n = new URLSearchParams(params); val ? n.set(key, val) : n.delete(key); setParams(n, { replace: key === "q" }); };
-  const results = useMemo(() => filterTreks(params), [params]);
+  const results = useMemo(() => filterTreks(params, treks), [params, treks]);
   const groups = [
     ["month", "MONTH", ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]],
     ["difficulty", "DIFFICULTY", ["Easy", "Easy–Moderate", "Moderate", "Difficult", "Challenging"]],

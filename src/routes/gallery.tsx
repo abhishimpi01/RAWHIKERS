@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Sunrise } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { gallery, treks } from "@/lib/trek-data";
+import { fetchGallery, fetchTreks } from "@/lib/live-treks";
 
 import heroAsset from "@/assets/rawhikers-hero.png.asset.json";
 import trailAsset from "@/assets/rawhikers-trail.png.asset.json";
@@ -12,6 +12,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 export const Route = createFileRoute("/gallery")({
+loader: async () => { const [treks, gallery] = await Promise.all([fetchTreks(), fetchGallery()]); return { treks, gallery }; },
 validateSearch: z.object({ category: z.string().optional(), trek: z.string().optional() }),
 head: () => ({ meta: [{ title: "Trail Gallery | RawHikers" }, { name: "description", content: "Explore RawHikers trail photos, mountain views and moments from the Himalayas." }, { property: "og:title", content: "Trail Gallery | RawHikers" }, { property: "og:description", content: "Explore RawHikers trail photos, mountain views and moments from the Himalayas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 component: GalleryPage,
@@ -21,6 +22,7 @@ function GalleryPage() {
   const categories = ["All", "Landscapes", "Snow Peaks", "Trails", "Campsites", "Rivers & Lakes", "Trekking Groups", "Sunrise & Sunset"];
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { treks, gallery } = Route.useLoaderData();
   const { category: cat = "All", trek = "All" } = search;
   const setCat = (value: string) => void navigate({ search: { ...search, category: value } });
   const setTrek = (value: string) => void navigate({ search: { ...search, trek: value } });

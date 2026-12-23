@@ -1,26 +1,29 @@
+import { fetchDepartures, fetchGallery, fetchTreks } from "@/lib/live-treks";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Camera as Instagram, MessageCircle, Mountain, Sunrise, Trees, Zap } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { gallery, treks, getUpcoming } from "@/lib/trek-data";
 
 import heroAsset from "@/assets/rawhikers-hero.png.asset.json";
 import trailAsset from "@/assets/rawhikers-trail.png.asset.json";
 import logoDark from "@/assets/rawhikers-logo-dark.png.asset.json";
 import logoLight from "@/assets/rawhikers-logo-light.png.asset.json";
 const inr = (n: number) => new Intl.NumberFormat("en-IN").format(n);
-const regions = [...new Set(treks.map(t => t.state))];
 import { TrailPhoto, SectionHead, TrekCard, SearchBar } from "@/components/rawhikers";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 export const Route = createFileRoute("/")({
-loader: () => getUpcoming(),
+loader: async () => {
+  const [treks, gallery] = await Promise.all([fetchTreks(), fetchGallery()]);
+  return { treks, gallery, upcoming: await fetchDepartures(treks) };
+},
 head: () => ({ meta: [{ title: "Real Mountains. Real Stories. | RawHikers" }, { name: "description", content: "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers." }, { property: "og:title", content: "Real Mountains. Real Stories. | RawHikers" }, { property: "og:description", content: "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 component: Home,
 });
 
 function Home() {
-  const upcoming = Route.useLoaderData();
+  const { treks, gallery, upcoming } = Route.useLoaderData();
+  const regions = [...new Set(treks.map(t => t.state))];
   const row = useRef<HTMLDivElement>(null);
   const [routeView, setRouteView] = useState<"featured" | "region">("featured");
   const [region, setRegion] = useState(regions[0]);
@@ -62,7 +65,7 @@ function Home() {
 
     <section className="section season-section">
       <SectionHead eyebrow="THE MOUNTAINS KEEP CHANGING" title="EXPLORE BY SEASON" />
-      <div className="season-grid">{["Spring", "Summer", "Monsoon", "Autumn", "Winter"].map((s, i) => <Link to="/treks" search={{ season: s }} key={s} style={{ backgroundImage: `url(${treks[[4, 1, 2, 11, 0][i]!]!.image}), url(${heroAsset.url})` }}><span>{s}</span><small>{treks.filter(t => t.season === s).length} TREKS <ArrowUpRight /></small></Link>)}</div>
+      <div className="season-grid">{["Spring", "Summer", "Monsoon", "Autumn", "Winter"].map((s, i) => <Link to="/treks" search={{ season: s }} key={s} style={{ backgroundImage: `url(${treks[[4, 1, 2, 11, 0][i]! % (treks.length || 1)]?.image}), url(${heroAsset.url})` }}><span>{s}</span><small>{treks.filter(t => t.season === s).length} TREKS <ArrowUpRight /></small></Link>)}</div>
     </section>
 
     <section className="section difficulty">

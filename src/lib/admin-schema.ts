@@ -25,7 +25,7 @@ export const groups: Record<string, Record<string, Table>> = {
     homepage_sections: { label: "Homepage", fields: "key!, content:json, sort_order:num, is_published:bool" },
     content_pages: { label: "Pages", fields: "title!, slug!, content:long, image_url, is_published:bool" },
     testimonials: { label: "Testimonials", fields: "author_name!, quote:long!, trek_name, rating:num, avatar_url, sort_order:num, is_published:bool" },
-    site_settings: { label: "Site settings", fixed: true, noAdd: true, fields: "site_name, tagline, email, phone, whatsapp, instagram, youtube, office_address:long, latitude:num, longitude:num, meta_title, meta_description:long, og_image_url, hero_stats:json" },
+    site_settings: { label: "Site settings", fixed: true, noAdd: true, fields: "logo_url:image, logo_on_dark_url:image, site_name, tagline, email, phone, whatsapp, instagram, youtube, office_address:long, latitude:num, longitude:num, meta_title, meta_description:long, og_image_url, hero_stats:json" },
   },
   Media: {
     media_library: { label: "Media links", fields: "url!, alt_text, caption" },
