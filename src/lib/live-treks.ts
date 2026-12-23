@@ -4,6 +4,7 @@ import type { Trek } from "./trek-data";
 
 export type LiveTrek = Trek & {
   days: { title: string; route: string; text: string; distance: string; time: string; altitude: string }[];
+  activity: string; start: string; end: string; meals: string; stay: string; preparation: [string, string][];
   highlights: string[]; included: string[]; excluded: string[]; faqs: { question: string; answer: string }[];
 };
 
@@ -33,6 +34,9 @@ export async function fetchTreks(): Promise<LiveTrek[]> {
         distance: d["distance_km"] ? `${d["distance_km"]} km` : "Road / rest", time: d["duration_label"] ?? "",
         altitude: [feet(d["start_altitude_ft"]), feet(d["end_altitude_ft"])].filter(Boolean).join(" → "),
       })),
+      activity: t["activity"] ?? "", start: t["start_point"] ?? "", end: t["end_point"] ?? "", meals: t["meals"] ?? "", stay: t["accommodation"] ?? "",
+      preparation: ([["Fitness", "fitness"], ["Things to carry", "things_to_carry"], ["Safety", "safety"], ["Important", "important"]] as const)
+        .flatMap(([heading, key]): [string, string][] => (t["preparation"]?.[key] ? [[heading, String(t["preparation"][key])]] : [])),
       highlights: sorted(t["trek_highlights"]).map((x) => x["text"]),
       included: sorted(t["trek_inclusions"]).map((x) => x["text"]),
       excluded: sorted(t["trek_exclusions"]).map((x) => x["text"]),

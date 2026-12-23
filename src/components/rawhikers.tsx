@@ -35,6 +35,7 @@ export function Logo({ light = false }: { light?: boolean }) {
 }
 
 export function Header() {
+  const social = useSite();
   const wa = useWhatsApp();
   const [open, setOpen] = useState(false);
   const hydrated = useHydrated();
@@ -44,7 +45,7 @@ export function Header() {
     <>
       <div className="topbar">
         <span className="!text-xs !tracking-[.09em]">GUIDED HIMALAYAN TREKS</span>
-        <div><a href="https://instagram.com" target="_blank" aria-label="Instagram"><Instagram /></a><a href="https://youtube.com" target="_blank" aria-label="YouTube"><Youtube /></a><a href={wa} target="_blank" aria-label="WhatsApp"><MessageCircle /></a></div>
+        <div><a href={social.instagram} target="_blank" aria-label="Instagram"><Instagram /></a><a href={social.youtube} target="_blank" aria-label="YouTube"><Youtube /></a><a href={wa} target="_blank" aria-label="WhatsApp"><MessageCircle /></a></div>
       </div>
       <header className="header" data-testid={hydrated ? "site-ready" : undefined}>
         <Logo />
@@ -63,12 +64,13 @@ export function Header() {
 }
 
 export function Footer() {
+  const social = useSite();
   const wa = useWhatsApp();
   return <footer className="footer [&>div>a:not(:first-child)]:!text-sm [&>div>a]:min-h-11 [&>div>a]:content-center [&>div>b]:!text-xs [&>span]:!text-xs [&_.footer__brand_p]:!text-sm">
     <div className="footer__brand"><Logo light /><p>Honest trails, small groups and stories that last longer than the summit.</p></div>
     <div><b>EXPLORE</b><Link to="/treks">All treks</Link><Link to="/upcoming">Upcoming departures</Link><Link to="/gallery">Trail gallery</Link></div>
     <div><b>RAWHIKERS</b><Link to="/about">Our story</Link><Link to="/contact">Contact</Link><Link to="/enquiry">Enquire</Link></div>
-    <div><b>FIND US</b><a href="https://instagram.com" target="_blank">Instagram</a><a href="https://youtube.com" target="_blank">YouTube</a><a href={wa} target="_blank">WhatsApp</a></div>
+    <div><b>FIND US</b><a href={social.instagram} target="_blank">Instagram</a><a href={social.youtube} target="_blank">YouTube</a><a href={wa} target="_blank">WhatsApp</a></div>
     <span>© {new Date().getFullYear()} RAWHIKERS. Built for the wild.</span>
   </footer>;
 }
@@ -125,7 +127,16 @@ export function NotFound() {
   return <section className="success"><Mountain /><span className="eyebrow">404 / OFF TRAIL</span><h1>THIS PATH ENDS HERE.</h1><p>Head back to known ground and pick another route.</p><Link className="button button--orange" to="/">Back home <ArrowRight /></Link></section>;
 }
 
-export function useWhatsApp() {
-  const { data } = useQuery({ queryKey: ["whatsapp"], queryFn: async () => (await (supabase as any).from("site_settings").select("whatsapp").maybeSingle()).data?.whatsapp as string | null });
-  return `https://wa.me/${(data || "919999999999").replace(/\D/g, "")}`;
+export function useSite() {
+  const { data } = useQuery({ queryKey: ["site"], queryFn: async () => (await (supabase as any).from("site_settings").select("email, phone, whatsapp, instagram, youtube, office_address").maybeSingle()).data as Record<string, string | null> | null });
+  return {
+    email: data?.["email"] || "hello@rawhikers.in", phone: data?.["phone"] || "+91 99999 99999",
+    address: data?.["office_address"] || "Dehradun, Uttarakhand",
+    instagram: data?.["instagram"] || "https://instagram.com", youtube: data?.["youtube"] || "https://youtube.com",
+    whatsapp: `https://wa.me/${(data?.["whatsapp"] || "919999999999").replace(/\D/g, "")}`,
+  };
+}
+
+function useWhatsApp() {
+  return useSite().whatsapp;
 }
