@@ -1,0 +1,119 @@
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Camera as Instagram, Clock3, MapPin, Menu, MessageCircle, Mountain, Search, Play as Youtube, X } from "lucide-react";
+import { Link, useLocation, useNavigate, useHydrated } from "@tanstack/react-router";
+import { gallery, treks, type Trek } from "@/lib/trek-data";
+
+import heroAsset from "@/assets/rawhikers-hero.png.asset.json";
+import trailAsset from "@/assets/rawhikers-trail.png.asset.json";
+import logoDark from "@/assets/rawhikers-logo-dark.png.asset.json";
+import logoLight from "@/assets/rawhikers-logo-light.png.asset.json";
+const inr = (n: number) => new Intl.NumberFormat("en-IN").format(n);
+const regions = [...new Set(treks.map(t => t.state))];
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function TrailPhoto({ src, alt = "", className }: { src: string; alt?: string; className?: string }) {
+  return <img src={src} alt={alt} className={className} width={1400} height={933} loading="lazy" onError={e => {
+    if (e.currentTarget.dataset["fallback"] !== "true") { e.currentTarget.dataset["fallback"] = "true"; e.currentTarget.src = heroAsset.url; }
+  }} />;
+}
+const nav = [
+  ["Home", "/"], ["Explore Treks", "/treks"], ["Upcoming Treks", "/upcoming"],
+  ["Gallery", "/gallery"], ["About Us", "/about"], ["Contact Us", "/contact"],
+ ] as const;
+
+export function Logo({ light = false }: { light?: boolean }) {
+  return (
+    <Link to="/" className="inline-flex min-h-11 shrink-0 items-center" aria-label="RawHikers home — Real mountains. Real stories.">
+      <img className="w-[182px] sm:w-[220px]" src={light ? logoDark.url : logoLight.url} width={220} height={80} alt="" />
+    </Link>
+  );
+}
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const hydrated = useHydrated();
+  const location = useLocation();
+  useEffect(() => setOpen(false), [location.pathname]);
+  return (
+    <>
+      <div className="topbar">
+        <span className="!text-xs !tracking-[.09em]">GUIDED HIMALAYAN TREKS</span>
+        <div><a href="https://instagram.com" target="_blank" aria-label="Instagram"><Instagram /></a><a href="https://youtube.com" target="_blank" aria-label="YouTube"><Youtube /></a><a href="https://wa.me/919999999999" target="_blank" aria-label="WhatsApp"><MessageCircle /></a></div>
+      </div>
+      <header className="header" data-testid={hydrated ? "site-ready" : undefined}>
+        <Logo />
+        <nav className="!gap-4 !text-sm min-[1250px]:!gap-6">{nav.map(([label, href]) => <Link className="flex min-h-11 items-center after:!bottom-0" key={href} to={href} activeProps={{ className: "active" }} activeOptions={{ exact: true }}>{label}</Link>)}</nav>
+        <div className="header__actions !gap-4"><a className="min-h-11 !text-sm max-[1220px]:!hidden" href="https://wa.me/919999999999" target="_blank"><MessageCircle /> Chat with us</a><Link className="button button--dark min-h-11 !text-sm" to="/enquiry">Enquire now <ArrowUpRight /></Link></div>
+        <button className="menu min-h-11 min-w-11" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu className="mx-auto" /></button>
+      </header>
+      <div className={`drawer ${open ? "drawer--open" : ""}`} aria-hidden={!open} inert={!open}>
+        <div className="drawer__top"><Logo light /><button onClick={() => setOpen(false)} aria-label="Close menu"><X /></button></div>
+        <nav>{nav.map(([label, href]) => <Link key={href} to={href} activeProps={{ className: "active" }} activeOptions={{ exact: true }}>{label}<ArrowUpRight /></Link>)}</nav>
+        <Link className="button button--orange" to="/enquiry">Enquire now <ArrowRight /></Link>
+        <div className="drawer__social"><Instagram /><Youtube /><MessageCircle /></div>
+      </div>
+    </>
+  );
+}
+
+export function Footer() {
+  return <footer className="footer [&>div>a:not(:first-child)]:!text-sm [&>div>a]:min-h-11 [&>div>a]:content-center [&>div>b]:!text-xs [&>span]:!text-xs [&_.footer__brand_p]:!text-sm">
+    <div className="footer__brand"><Logo light /><p>Honest trails, small groups and stories that last longer than the summit.</p></div>
+    <div><b>EXPLORE</b><Link to="/treks">All treks</Link><Link to="/upcoming">Upcoming departures</Link><Link to="/gallery">Trail gallery</Link></div>
+    <div><b>RAWHIKERS</b><Link to="/about">Our story</Link><Link to="/contact">Contact</Link><Link to="/enquiry">Enquire</Link></div>
+    <div><b>FIND US</b><a href="https://instagram.com" target="_blank">Instagram</a><a href="https://youtube.com" target="_blank">YouTube</a><a href="https://wa.me/919999999999" target="_blank">WhatsApp</a></div>
+    <span>© {new Date().getFullYear()} RAWHIKERS. Built for the wild.</span>
+  </footer>;
+}
+
+export function SectionHead({ eyebrow, title, copy, action }: { eyebrow: string; title: string; copy?: string; action?: ReactNode }) {
+  return <div className="section-head gap-6"><div><span className="eyebrow !mb-3 !text-xs !tracking-[.14em]">{eyebrow}</span><h2 className="!leading-[1.08]">{title}</h2>{copy && <p className="!text-base !leading-relaxed">{copy}</p>}</div>{action}</div>;
+}
+
+export function TrekCard({ trek }: { trek: Trek }) {
+  return <article className="trek-card">
+    <Link to="/treks/$slug" params={{ slug: trek.slug }} aria-label={`Explore ${trek.name}`} className="trek-card__image"><TrailPhoto src={trek.image} /><span className="tag !bg-[#1F3D2B] !text-xs">{trek.difficulty}</span></Link>
+    <div className="trek-card__body [&>span]:!items-center [&>span]:!text-sm [&>span]:!normal-case [&>span]:!text-stone-700"><span><MapPin /> {trek.location}</span><h3 className="!leading-tight">{trek.name}</h3><p className="!mb-4 !text-sm !leading-relaxed !text-stone-700">{trek.summary}</p>
+      <div className="trek-card__facts !grid !gap-2 [&_span]:!items-start [&_span]:!text-sm [&_svg]:shrink-0"><span><Clock3 /> {trek.duration} days · {trek.season}</span><span><CalendarDays /> {trek.months.join(", ")}</span></div>
+      <div className="trek-card__foot !items-center gap-2"><div><small className="!text-xs !text-stone-700">STARTING FROM</small><b>₹{inr(trek.price)}</b></div><Link className="min-h-11 !text-sm" to="/treks/$slug" params={{ slug: trek.slug }}>View details <ArrowUpRight /></Link></div>
+    </div>
+  </article>;
+}
+
+export function SearchBar() {
+  const [term, setTerm] = useState("");
+  const navigate = useNavigate();
+  return <form className="hero-search" onSubmit={(e) => { e.preventDefault(); navigate({ to: "/treks", search: term ? { q: term } : {} }); }}>
+    <Search className="shrink-0" /><div className="min-w-0"><small className="!text-xs !text-stone-700">FIND YOUR NEXT TREK</small><input className="min-h-11 !text-base" aria-label="Search trek, state or region" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search treks or regions" /></div><button className="min-h-11 shrink-0 sm:text-sm" aria-label="Search treks">Search treks <ArrowRight /></button>
+  </form>;
+}
+
+export function PageHero({ eyebrow, title, copy, image, children }: { eyebrow: string; title: string; copy?: string; image?: string; children?: ReactNode }) {
+  const page = eyebrow.split(" / ").pop();
+  return <section className={`relative isolate overflow-hidden bg-[#1F3D2B] px-5 pb-15 pt-8 text-white sm:px-[6vw] ${image ? "sm:pb-24 sm:pt-12" : "sm:pb-14 sm:pt-10"}`}>
+    {image && <><img src={image} alt="" width={1536} height={1024} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-center" /><div className="absolute inset-0 -z-10 bg-linear-to-r from-[#10271b] via-[#10271bdc] to-[#10271b20] max-sm:to-[#10271ba8]" /></>}
+    <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-3 text-sm font-semibold sm:mb-11"><Link className="inline-flex min-h-11 items-center text-[#CFE8F1] underline-offset-4 hover:underline" to="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">{page}</span></nav>
+    <div className="max-w-4xl"><h1 className="mb-4 text-[clamp(2.5rem,6vw,5.5rem)] font-extrabold">{title}</h1>{copy && <p className="mb-0 max-w-xl text-base leading-relaxed text-[#E7F2ED] sm:text-lg">{copy}</p>}{children}</div>
+  </section>;
+}
+
+export function Lightbox({ items, index, onClose }: { items: { image: string; caption?: string }[]; index: number; onClose: () => void }) {
+  const [current, setCurrent] = useState(index);
+  const startX = useRef(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const trigger = document.activeElement;
+    dialog.current?.showModal();
+    return () => { if (trigger instanceof HTMLElement) trigger.focus(); };
+  }, []);
+  const move = (n: number) => setCurrent(c => (c + n + items.length) % items.length);
+  return <dialog ref={dialog} className="lightbox !h-dvh !w-screen !max-h-none !max-w-none" aria-label="Trail photo viewer" onCancel={e => { e.preventDefault(); onClose(); }} onKeyDown={e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); move(e.key === "ArrowRight" ? 1 : -1); }
+  }} onTouchStart={e => startX.current = e.touches[0]!.clientX} onTouchEnd={e => { const d = e.changedTouches[0]!.clientX - startX.current; if (Math.abs(d) > 45) move(d < 0 ? 1 : -1); }}>
+    <button className="lightbox__close" aria-label="Close photo viewer" onClick={onClose}><X /></button><button aria-label="Previous photo" onClick={() => move(-1)}><ArrowLeft /></button><figure><TrailPhoto src={items[current]!.image} />{items[current]!.caption && <figcaption>{items[current]!.caption}</figcaption>}</figure><button aria-label="Next photo" onClick={() => move(1)}><ArrowRight /></button><span aria-live="polite">{current + 1} / {items.length}</span>
+  </dialog>;
+}
+
+export function NotFound() {
+  return <section className="success"><Mountain /><span className="eyebrow">404 / OFF TRAIL</span><h1>THIS PATH ENDS HERE.</h1><p>Head back to known ground and pick another route.</p><Link className="button button--orange" to="/">Back home <ArrowRight /></Link></section>;
+}

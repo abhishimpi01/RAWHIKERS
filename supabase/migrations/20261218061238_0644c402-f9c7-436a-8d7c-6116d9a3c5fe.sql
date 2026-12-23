@@ -1,0 +1,1 @@
+ALTER POLICY rawhikers_media_read ON storage.objects TO authenticated USING (bucket_id = 'rawhikers-media' AND owner_id = (SELECT auth.uid()::text) AND (SELECT public.is_admin()));

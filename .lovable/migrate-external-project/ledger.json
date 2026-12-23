@@ -1,0 +1,114 @@
+[
+  {
+    "capability": "code",
+    "source": "React/Vite with React Router; eight pages",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "schema",
+    "source": "No database SDK, schema, or reads/writes in source",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "records",
+    "source": "12 treks and itinerary/gallery data bundled in code",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "auth identities",
+    "source": "No sign-in or accounts in source",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "authorization",
+    "source": "All source pages public",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Four supplied images and favicon",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "external providers",
+    "source": "Unsplash photos; Google fonts; social and map links",
+    "outcome": "preserve",
+    "status": "preserved",
+    "next_action": "Photos and fonts rendered in browser; source outgoing links retained. Ownership and destination accounts not independently verified."
+  },
+  {
+    "capability": "public endpoints",
+    "source": "No API endpoints in source",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "callbacks",
+    "source": "No OAuth or callback handlers",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "webhooks",
+    "source": "No webhook handlers",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "schedules",
+    "source": "Illustrative upcoming departures generated from current date; no scheduled jobs",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "secrets",
+    "source": "Only Figma/Vite development environment variables; no keyed provider calls",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "cutover",
+    "source": "No external callers detected",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "User publishes the app; no external caller changes required."
+  },
+  {
+    "capability": "verification",
+    "source": "20 tests passed; desktop/mobile browser verified all eight source pages and representative search/filter, viewer, FAQ and demo-form paths; latest build OK",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "forms",
+    "source": "Enquiry and contact explicitly say no sending, saving, booking, or payment",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "business contact content",
+    "source": "Source explicitly labels sample phone/address; source team/story content",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "User supplies real contact details and confirms source sample prices, departure dates, reviews and team content before public launch."
+  }
+]
