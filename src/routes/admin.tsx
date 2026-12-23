@@ -173,6 +173,22 @@ function Editor({ table, row, refs, onDone, onCancel }: { table: string; row: Ro
         return (
           <label key={f.name} className="grid gap-1 text-sm font-bold">
             {title(f.name)}{f.required && " *"}
+            {f.type === "image" && (
+              <>
+                {values[f.name] && <p className="font-normal">Current file: {values[f.name]}</p>}
+                <input type="file" accept="image/*" aria-label={`Upload ${title(f.name)}`} onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setBusy(true);
+                  const path = `branding/${f.name}-${Date.now()}.${file.name.split(".").pop()}`;
+                  const bucket = supabase.storage.from("rawhikers-media");
+                  const result = await bucket.upload(path, file);
+                  setBusy(false);
+                  if (result.error) return setError(result.error.message);
+                  setValues((v) => ({ ...v, [f.name]: path }));
+                }} />
+              </>
+            )}
             {options ? <select {...props}><option value="">{f.required ? "Choose one" : "Not set"}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               : f.type === "long" || f.type === "json" ? <textarea {...props} rows={f.type === "json" ? 8 : 4} />
               : <input {...props} type={f.type === "num" ? "number" : f.type === "date" ? "date" : "text"} step="any" />}

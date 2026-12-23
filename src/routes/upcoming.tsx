@@ -1,7 +1,7 @@
+import { fetchDepartures } from "@/lib/live-treks";
 
 import { ArrowUpRight, CalendarDays, Clock3 } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { treks, getUpcoming } from "@/lib/trek-data";
 
 import heroAsset from "@/assets/rawhikers-hero.png.asset.json";
 import trailAsset from "@/assets/rawhikers-trail.png.asset.json";
@@ -15,9 +15,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 export const Route = createFileRoute("/upcoming")({
-loader: () => getUpcoming(),
+loader: () => fetchDepartures(),
 validateSearch: z.object({ month: z.string().optional(), difficulty: z.string().optional(), trek: z.string().optional() }),
-head: () => ({ meta: [{ title: "Upcoming Treks | RawHikers" }, { name: "description", content: "Compare illustrative trekking departure dates and find your next mountain adventure." }, { property: "og:title", content: "Upcoming Treks | RawHikers" }, { property: "og:description", content: "Compare illustrative trekking departure dates and find your next mountain adventure." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+head: () => ({ meta: [{ title: "Upcoming Treks | RawHikers" }, { name: "description", content: "Compare upcoming trekking departure dates and find your next mountain adventure." }, { property: "og:title", content: "Upcoming Treks | RawHikers" }, { property: "og:description", content: "Compare upcoming trekking departure dates and find your next mountain adventure." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 component: Upcoming,
 });
 

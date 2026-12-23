@@ -1,3 +1,6 @@
+import { getLogoUrls } from "@/lib/site.functions";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Camera as Instagram, Clock3, MapPin, Menu, MessageCircle, Mountain, Search, Play as Youtube, X } from "lucide-react";
 import { Link, useLocation, useNavigate, useHydrated } from "@tanstack/react-router";
@@ -22,14 +25,17 @@ const nav = [
  ] as const;
 
 export function Logo({ light = false }: { light?: boolean }) {
+  // Falls back to the bundled logo until one is uploaded in /admin.
+  const { data } = useQuery({ queryKey: ["logos"], queryFn: () => getLogoUrls(), staleTime: 3_600_000 });
   return (
     <Link to="/" className="inline-flex min-h-11 shrink-0 items-center" aria-label="RawHikers home — Real mountains. Real stories.">
-      <img className="w-[182px] sm:w-[220px]" src={light ? logoDark.url : logoLight.url} width={220} height={80} alt="" />
+      <img className="w-[182px] sm:w-[220px]" src={(light ? data?.dark : data?.light) || (light ? logoDark.url : logoLight.url)} width={220} height={80} alt="" />
     </Link>
   );
 }
 
 export function Header() {
+  const wa = useWhatsApp();
   const [open, setOpen] = useState(false);
   const hydrated = useHydrated();
   const location = useLocation();
@@ -38,12 +44,12 @@ export function Header() {
     <>
       <div className="topbar">
         <span className="!text-xs !tracking-[.09em]">GUIDED HIMALAYAN TREKS</span>
-        <div><a href="https://instagram.com" target="_blank" aria-label="Instagram"><Instagram /></a><a href="https://youtube.com" target="_blank" aria-label="YouTube"><Youtube /></a><a href="https://wa.me/919999999999" target="_blank" aria-label="WhatsApp"><MessageCircle /></a></div>
+        <div><a href="https://instagram.com" target="_blank" aria-label="Instagram"><Instagram /></a><a href="https://youtube.com" target="_blank" aria-label="YouTube"><Youtube /></a><a href={wa} target="_blank" aria-label="WhatsApp"><MessageCircle /></a></div>
       </div>
       <header className="header" data-testid={hydrated ? "site-ready" : undefined}>
         <Logo />
         <nav className="!gap-4 !text-sm min-[1250px]:!gap-6">{nav.map(([label, href]) => <Link className="flex min-h-11 items-center after:!bottom-0" key={href} to={href} activeProps={{ className: "active" }} activeOptions={{ exact: true }}>{label}</Link>)}</nav>
-        <div className="header__actions !gap-4"><a className="min-h-11 !text-sm max-[1220px]:!hidden" href="https://wa.me/919999999999" target="_blank"><MessageCircle /> Chat with us</a><Link className="button button--dark min-h-11 !text-sm" to="/enquiry">Enquire now <ArrowUpRight /></Link></div>
+        <div className="header__actions !gap-4"><a className="min-h-11 !text-sm max-[1220px]:!hidden" href={wa} target="_blank"><MessageCircle /> Chat with us</a><Link className="button button--dark min-h-11 !text-sm" to="/enquiry">Enquire now <ArrowUpRight /></Link></div>
         <button className="menu min-h-11 min-w-11" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu className="mx-auto" /></button>
       </header>
       <div className={`drawer ${open ? "drawer--open" : ""}`} aria-hidden={!open} inert={!open}>
@@ -57,11 +63,12 @@ export function Header() {
 }
 
 export function Footer() {
+  const wa = useWhatsApp();
   return <footer className="footer [&>div>a:not(:first-child)]:!text-sm [&>div>a]:min-h-11 [&>div>a]:content-center [&>div>b]:!text-xs [&>span]:!text-xs [&_.footer__brand_p]:!text-sm">
     <div className="footer__brand"><Logo light /><p>Honest trails, small groups and stories that last longer than the summit.</p></div>
     <div><b>EXPLORE</b><Link to="/treks">All treks</Link><Link to="/upcoming">Upcoming departures</Link><Link to="/gallery">Trail gallery</Link></div>
     <div><b>RAWHIKERS</b><Link to="/about">Our story</Link><Link to="/contact">Contact</Link><Link to="/enquiry">Enquire</Link></div>
-    <div><b>FIND US</b><a href="https://instagram.com" target="_blank">Instagram</a><a href="https://youtube.com" target="_blank">YouTube</a><a href="https://wa.me/919999999999" target="_blank">WhatsApp</a></div>
+    <div><b>FIND US</b><a href="https://instagram.com" target="_blank">Instagram</a><a href="https://youtube.com" target="_blank">YouTube</a><a href={wa} target="_blank">WhatsApp</a></div>
     <span>© {new Date().getFullYear()} RAWHIKERS. Built for the wild.</span>
   </footer>;
 }
@@ -116,4 +123,9 @@ export function Lightbox({ items, index, onClose }: { items: { image: string; ca
 
 export function NotFound() {
   return <section className="success"><Mountain /><span className="eyebrow">404 / OFF TRAIL</span><h1>THIS PATH ENDS HERE.</h1><p>Head back to known ground and pick another route.</p><Link className="button button--orange" to="/">Back home <ArrowRight /></Link></section>;
+}
+
+export function useWhatsApp() {
+  const { data } = useQuery({ queryKey: ["whatsapp"], queryFn: async () => (await (supabase as any).from("site_settings").select("whatsapp").maybeSingle()).data?.whatsapp as string | null });
+  return `https://wa.me/${(data || "919999999999").replace(/\D/g, "")}`;
 }
