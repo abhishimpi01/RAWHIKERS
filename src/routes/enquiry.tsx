@@ -1,3 +1,4 @@
+import { Turnstile } from "@/components/turnstile";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, CircleCheck, Camera as Instagram, MessageCircle, Mountain, ShieldCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -78,6 +79,7 @@ function Enquiry() {
         <label className="grid content-start gap-2 text-sm font-bold">Number of participants *<input {...field("participants")} type="number" min="1" max="50" step="1" />{error("participants")}</label>
         <label className="grid gap-2 text-sm font-bold sm:col-span-2">Message <textarea name="message" className={fieldClass} rows={4} maxLength={2000} aria-invalid={Boolean(errors["message"])} aria-describedby={errors["message"] ? "enquiry-message" : undefined} placeholder="Share your experience, questions or preferred dates." />{error("message")}</label>
         <p className="flex gap-2 rounded-lg bg-[#CFE8F1] p-3 text-sm text-[#1F3D2B] sm:col-span-2"><ShieldCheck className="size-5 shrink-0" /> Your enquiry will be saved. It does not reserve a place or take payment.</p>
+        <Turnstile resetKey={mutation.submittedAt} />
         <button className="button button--dark !text-sm sm:col-span-2" disabled={!hydrated || mutation.isPending}>{mutation.isPending ? "Sending…" : "Send enquiry"} <ArrowRight /></button>
         {formError && <p className="text-sm text-red-800 sm:col-span-2" role="alert">{formError}</p>}
       </form>

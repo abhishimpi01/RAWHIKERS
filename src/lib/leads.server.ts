@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { sendLeadAlert } from "./notify.server";
 import { generateReference, type enquirySchema, type contactSchema, type LeadResult } from "./lead-validation";
 
 function publicClient() {
@@ -33,8 +34,10 @@ function failure(error: { code?: string; message: string }): LeadResult {
   return { ok: false, errors: {}, message: "We couldn't save your message. Please try again." };
 }
 
-// One future notification extension point. Phase 2 intentionally sends nothing.
-async function afterLeadSaved(_event: { kind: "enquiry" | "contact"; id: string }) {}
+// Runs after a lead is saved; a failed alert never fails the submission.
+async function afterLeadSaved(kind: "enquiry" | "contact", details: Record<string, unknown>) {
+  await sendLeadAlert(kind, details);
+}
 
 export async function saveEnquiry(input: z.output<typeof enquirySchema>): Promise<LeadResult> {
   try {
@@ -60,7 +63,7 @@ export async function saveEnquiry(input: z.output<typeof enquirySchema>): Promis
       }).select("created_at").single();
       if (error?.code === "23505") continue;
       if (error || !data) return failure(error ?? { message: "No insert result" });
-      await afterLeadSaved({ kind: "enquiry", id }).catch(() => console.error("Post-save notification failed"));
+      await afterLeadSaved("enquiry", { ...input, reference, trek: trek.data.name }).catch(() => console.error("Post-save notification failed"));
       return { ok: true, reference, time: data.created_at };
     }
     return failure({ message: "Reference retries exhausted" });
@@ -72,7 +75,7 @@ export async function saveContact(input: z.output<typeof contactSchema>): Promis
     const id = crypto.randomUUID();
     const { data, error } = await supabaseAdmin.from("contact_messages").insert({ id, name: input.name, email: input.email, message: input.message, status: "unread" }).select("created_at").single();
     if (error || !data) return failure(error ?? { message: "No insert result" });
-    await afterLeadSaved({ kind: "contact", id }).catch(() => console.error("Post-save notification failed"));
+    await afterLeadSaved("contact", input).catch(() => console.error("Post-save notification failed"));
     return { ok: true, reference: null, time: data.created_at };
   } catch { return failure({ message: "Save unavailable" }); }
 }
