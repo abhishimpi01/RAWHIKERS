@@ -46,7 +46,11 @@ BEGIN
       RAISE EXCEPTION 'Anonymous contact read allowed';
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
-    INSERT INTO public.contact_messages(name,email,message) VALUES('Anonymous test','anon-' || test_email,'Rollback-only test');
+    BEGIN
+      INSERT INTO public.contact_messages(name,email,message) VALUES('Anonymous test','anon-' || test_email,'Rollback-only test');
+      RAISE EXCEPTION 'Public lead insert allowed';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
     BEGIN
       INSERT INTO public.contact_messages(name,email,message,status) VALUES('Anonymous test','anon-' || test_email,'Rollback-only test','read');
       RAISE EXCEPTION 'Anonymous status control allowed';

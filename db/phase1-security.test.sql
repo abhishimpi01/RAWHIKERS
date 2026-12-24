@@ -44,6 +44,7 @@ BEGIN
     EXCEPTION WHEN check_violation THEN NULL;
     END;
     PERFORM set_config('request.jwt.claims','{"role":"anon"}',true);
+    INSERT INTO public.enquiries(full_name,phone,email,message) VALUES('Security test','0000000000','security@example.invalid','Rollback-only fixture');
     EXECUTE 'SET LOCAL ROLE anon';
     IF EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id='rawhikers-media') THEN
       RAISE EXCEPTION 'Anonymous users can read private storage';
@@ -58,7 +59,11 @@ BEGIN
       RAISE EXCEPTION 'Anonymous users can read enquiries';
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
-    INSERT INTO public.enquiries(full_name,phone,email,message) VALUES('Security test','0000000000','security@example.invalid','Rollback-only fixture');
+    BEGIN
+      INSERT INTO public.enquiries(full_name,phone,email,message) VALUES('Security test','0000000000','security@example.invalid','Rollback-only fixture');
+      RAISE EXCEPTION 'Public lead insert allowed';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
     BEGIN
       INSERT INTO public.enquiries(full_name,phone,email,status) VALUES('Security test','0000000000','security@example.invalid','closed');
       RAISE EXCEPTION 'Anonymous users can set private enquiry status';
