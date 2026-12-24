@@ -90,15 +90,15 @@ function Manager() {
   return (
     <div className="grid min-h-screen bg-stone-50 text-stone-900 md:grid-cols-[14rem_1fr]">
       <nav className="bg-[#1F3D2B] p-4 text-white" aria-label="Content">
+        <button aria-current={table === "site_text"} className="mb-3 block min-h-11 w-full rounded px-2 text-left text-sm font-bold aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => setTable("site_text")}>✏️ Website text</button>
         {Object.entries(groups).map(([group, items]) => (
-          <div key={group} className="mb-4">
-            <p className="mb-1 text-sm text-[#CFE8F1]">{group}</p>
+          <details key={group} open={group === "Inbox" || table in items} className="mb-3">
+            <summary className="min-h-9 cursor-pointer text-sm font-bold text-[#CFE8F1]">📁 {group}</summary>
             {Object.entries(items).map(([key, t]) => (
               <button key={key} aria-current={key === table} className="block min-h-9 w-full rounded px-2 text-left text-sm aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => { setTable(key); setEditing(null); setSearch(""); }}>{t.label}</button>
             ))}
-          </div>
+          </details>
         ))}
-        <button className="mb-4 block text-sm underline" onClick={() => setTable("site_text")}>Website text</button>
         <button className="text-sm underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </nav>
       <main className="grid content-start gap-4 p-5">
