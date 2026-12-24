@@ -1,3 +1,5 @@
+import { SiteText } from "@/components/admin-text";
+import { Upload } from "@/components/admin-upload";
 import { type FormEvent, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -73,7 +75,7 @@ function Manager() {
   const [table, setTable] = useState("enquiries");
   const [editing, setEditing] = useState<Row | null>(null);
   const [search, setSearch] = useState("");
-  const config = tables[table]!;
+  const config = tables[table] ?? tables["enquiries"]!;
   const fields = parseFields(config.fields);
   const rows = useQuery({ queryKey: ["admin", table], queryFn: () => load(table) });
   const refs = useQuery({
@@ -96,9 +98,11 @@ function Manager() {
             ))}
           </div>
         ))}
+        <button className="mb-4 block text-sm underline" onClick={() => setTable("site_text")}>Website text</button>
         <button className="text-sm underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </nav>
       <main className="grid content-start gap-4 p-5">
+        {table === "site_text" ? <SiteText /> : <>
         <h1 className="text-2xl">{config.label}</h1>
         {editing ? (
           <Editor key={`${table}-${editing.id}`} table={table} row={editing} refs={refs.data ?? {}} onDone={refresh} onCancel={() => setEditing(null)} />
@@ -116,6 +120,7 @@ function Manager() {
             )}
           </>
         )}
+        </>}
       </main>
     </div>
   );
@@ -175,18 +180,8 @@ function Editor({ table, row, refs, onDone, onCancel }: { table: string; row: Ro
             {title(f.name)}{f.required && " *"}
             {f.type === "image" && (
               <>
-                {values[f.name] && <p className="font-normal">Current file: {values[f.name]}</p>}
-                <input type="file" accept="image/*" aria-label={`Upload ${title(f.name)}`} onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  setBusy(true);
-                  const path = `branding/${f.name}-${Date.now()}.${file.name.split(".").pop()}`;
-                  const bucket = supabase.storage.from("rawhikers-media");
-                  const result = await bucket.upload(path, file);
-                  setBusy(false);
-                  if (result.error) return setError(result.error.message);
-                  setValues((v) => ({ ...v, [f.name]: path }));
-                }} />
+                {values[f.name] && <img src={values[f.name]!.replace(/^branding/, "/media/branding")} alt="" className="max-h-24 w-fit bg-stone-300 p-1" />}
+                <Upload label={title(f.name)} onError={setError} onDone={(url) => setValues((v) => ({ ...v, [f.name]: url }))} />
               </>
             )}
             {options ? <select {...props}><option value="">{f.required ? "Choose one" : "Not set"}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>

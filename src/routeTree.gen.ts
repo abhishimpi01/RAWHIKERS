@@ -17,6 +17,8 @@ import { Route as EnquiryRouteImport } from './routes/enquiry'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as TreksRouteImport } from './routes/treks'
 import { Route as UpcomingRouteImport } from './routes/upcoming'
+import { Route as MediaSplatRouteImport } from './routes/media.$'
+import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as TreksSlugRouteImport } from './routes/treks_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +61,16 @@ const UpcomingRoute = UpcomingRouteImport.update({
   path: '/upcoming',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaSplatRoute = MediaSplatRouteImport.update({
+  id: '/media/$',
+  path: '/media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagesSlugRoute = PagesSlugRouteImport.update({
+  id: '/pages/$slug',
+  path: '/pages/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TreksSlugRoute = TreksSlugRouteImport.update({
   id: '/treks_/$slug',
   path: '/treks/$slug',
@@ -74,6 +86,8 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof GalleryRoute
   '/treks': typeof TreksRoute
   '/upcoming': typeof UpcomingRoute
+  '/media/$': typeof MediaSplatRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/treks/$slug': typeof TreksSlugRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +99,8 @@ export interface FileRoutesByTo {
   '/gallery': typeof GalleryRoute
   '/treks': typeof TreksRoute
   '/upcoming': typeof UpcomingRoute
+  '/media/$': typeof MediaSplatRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/treks/$slug': typeof TreksSlugRoute
 }
 export interface FileRoutesById {
@@ -97,6 +113,8 @@ export interface FileRoutesById {
   '/gallery': typeof GalleryRoute
   '/treks': typeof TreksRoute
   '/upcoming': typeof UpcomingRoute
+  '/media/$': typeof MediaSplatRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/treks_/$slug': typeof TreksSlugRoute
 }
 export interface FileRouteTypes {
@@ -110,6 +128,8 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/treks'
     | '/upcoming'
+    | '/media/$'
+    | '/pages/$slug'
     | '/treks/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -121,6 +141,8 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/treks'
     | '/upcoming'
+    | '/media/$'
+    | '/pages/$slug'
     | '/treks/$slug'
   id:
     | '__root__'
@@ -132,6 +154,8 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/treks'
     | '/upcoming'
+    | '/media/$'
+    | '/pages/$slug'
     | '/treks_/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +168,8 @@ export interface RootRouteChildren {
   GalleryRoute: typeof GalleryRoute
   TreksRoute: typeof TreksRoute
   UpcomingRoute: typeof UpcomingRoute
+  MediaSplatRoute: typeof MediaSplatRoute
+  PagesSlugRoute: typeof PagesSlugRoute
   TreksSlugRoute: typeof TreksSlugRoute
 }
 
@@ -205,6 +231,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UpcomingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/media/$': {
+      id: '/media/$'
+      path: '/media/$'
+      fullPath: '/media/$'
+      preLoaderRoute: typeof MediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pages/$slug': {
+      id: '/pages/$slug'
+      path: '/pages/$slug'
+      fullPath: '/pages/$slug'
+      preLoaderRoute: typeof PagesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/treks_/$slug': {
       id: '/treks_/$slug'
       path: '/treks/$slug'
@@ -224,6 +264,8 @@ const rootRouteChildren: RootRouteChildren = {
   GalleryRoute: GalleryRoute,
   TreksRoute: TreksRoute,
   UpcomingRoute: UpcomingRoute,
+  MediaSplatRoute: MediaSplatRoute,
+  PagesSlugRoute: PagesSlugRoute,
   TreksSlugRoute: TreksSlugRoute,
 }
 export const routeTree = rootRouteImport
