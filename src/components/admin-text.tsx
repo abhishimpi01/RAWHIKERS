@@ -11,6 +11,7 @@ export function SiteText() {
   const client = useQueryClient();
   const [values, setValues] = useState<Record<string, string>>({});
   const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
   useEffect(() => { if (data) setValues(data); }, [data]);
   const set = (key: string, value: string) => setValues((v) => ({ ...v, [key]: value }));
   const save = async () => {
@@ -26,7 +27,8 @@ export function SiteText() {
         <Upload label="hero image" onError={setStatus} onDone={(url) => set(heroAsset.url, url)} />
         {values[heroAsset.url] && <img src={values[heroAsset.url]} alt="" className="max-h-32 w-fit" />}
       </label>
-      {(keys as string[]).map((key) => (
+      <input type="search" aria-label="Search wording" placeholder="Search for the wording you want to change" className="min-h-11 rounded-md border border-stone-400 bg-white px-3" value={search} onChange={(e) => setSearch(e.target.value)} />
+      {(keys as string[]).filter((key) => key.toLowerCase().includes(search.toLowerCase())).map((key) => (
         <label key={key} className="grid gap-1">{key}
           <input className="min-h-11 rounded-md border border-stone-300 bg-white px-3" value={values[key] ?? ""} onChange={(e) => set(key, e.target.value)} />
         </label>

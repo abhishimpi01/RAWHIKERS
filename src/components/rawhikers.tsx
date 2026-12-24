@@ -39,6 +39,8 @@ export function Logo({ light = false }: { light?: boolean }) {
 }
 
 export function Header() {
+  const tx = useText();
+
   const t = useText();
   const social = useSite();
   const wa = useWhatsApp();
@@ -55,7 +57,7 @@ export function Header() {
       <header className="header" data-testid={hydrated ? "site-ready" : undefined}>
         <Logo />
         <nav className="!gap-4 !text-sm min-[1250px]:!gap-6">{nav.map(([label, href]) => <Link className="flex min-h-11 items-center after:!bottom-0" key={href} to={href} activeProps={{ className: "active" }} activeOptions={{ exact: true }}>{t(label)}</Link>)}</nav>
-        <div className="header__actions !gap-4"><a className="min-h-11 !text-sm max-[1220px]:!hidden" href={wa} target="_blank"><MessageCircle /> Chat with us</a><Link className="button button--dark min-h-11 !text-sm" to="/enquiry">{t("Enquire now")}{" "}<ArrowUpRight /></Link></div>
+        <div className="header__actions !gap-4"><a className="min-h-11 !text-sm max-[1220px]:!hidden" href={wa} target="_blank"><MessageCircle />{" "}{tx("Chat with us")}</a><Link className="button button--dark min-h-11 !text-sm" to="/enquiry">{t("Enquire now")}{" "}<ArrowUpRight /></Link></div>
         <button className="menu min-h-11 min-w-11" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu className="mx-auto" /></button>
       </header>
       <div className={`drawer ${open ? "drawer--open" : ""}`} aria-hidden={!open} inert={!open}>
@@ -69,6 +71,8 @@ export function Header() {
 }
 
 export function Footer() {
+  const tx = useText();
+
   const t = useText();
   const social = useSite();
   const wa = useWhatsApp();
@@ -77,7 +81,7 @@ export function Footer() {
     <div><b>{t("EXPLORE")}</b><Link to="/treks">{t("All treks")}</Link><Link to="/upcoming">{t("Upcoming departures")}</Link><Link to="/gallery">{t("Trail gallery")}</Link></div>
     <div><b>{t("RAWHIKERS")}</b><Link to="/about">{t("Our story")}</Link><Link to="/contact">{t("Contact")}</Link><Link to="/enquiry">{t("Enquire")}</Link></div>
     <div><b>{t("FIND US")}</b><a href={social.instagram} target="_blank">{t("Instagram")}</a><a href={social.youtube} target="_blank">{t("YouTube")}</a><a href={wa} target="_blank">{t("WhatsApp")}</a></div>
-    {["terms", "privacy"].map((slug) => <a key={slug} href={`/pages/${slug}`} className="capitalize">{slug}</a>)}<span>© {new Date().getFullYear()} RAWHIKERS. Built for the wild.</span>
+    {["terms", "privacy"].map((slug) => <a key={slug} href={`/pages/${slug}`} className="capitalize">{slug}</a>)}<span>© {new Date().getFullYear()}{" "}{tx("RAWHIKERS. Built for the wild.")}</span>
   </footer>;
 }
 
@@ -86,22 +90,26 @@ export function SectionHead({ eyebrow, title, copy, action }: { eyebrow: string;
 }
 
 export function TrekCard({ trek }: { trek: Trek }) {
+  const tx = useText();
+
   const t = useText();
   return <article className="trek-card">
     <Link to="/treks/$slug" params={{ slug: trek.slug }} aria-label={`Explore ${trek.name}`} className="trek-card__image"><TrailPhoto src={trek.image} /><span className="tag !bg-[#1F3D2B] !text-xs">{trek.difficulty}</span></Link>
     <div className="trek-card__body [&>span]:!items-center [&>span]:!text-sm [&>span]:!normal-case [&>span]:!text-stone-700"><span><MapPin /> {trek.location}</span><h3 className="!leading-tight">{trek.name}</h3><p className="!mb-4 !text-sm !leading-relaxed !text-stone-700">{trek.summary}</p>
-      <div className="trek-card__facts !grid !gap-2 [&_span]:!items-start [&_span]:!text-sm [&_svg]:shrink-0"><span><Clock3 /> {trek.duration} days · {trek.season}</span><span><CalendarDays /> {trek.months.join(", ")}</span></div>
+      <div className="trek-card__facts !grid !gap-2 [&_span]:!items-start [&_span]:!text-sm [&_svg]:shrink-0"><span><Clock3 /> {trek.duration}{" "}{tx("days ·")}{" "}{trek.season}</span><span><CalendarDays /> {trek.months.join(", ")}</span></div>
       <div className="trek-card__foot !items-center gap-2"><div><small className="!text-xs !text-stone-700">{t("STARTING FROM")}</small><b>₹{inr(trek.price)}</b></div><Link className="min-h-11 !text-sm" to="/treks/$slug" params={{ slug: trek.slug }}>{t("View details")}{" "}<ArrowUpRight /></Link></div>
     </div>
   </article>;
 }
 
 export function SearchBar() {
+  const tx = useText();
+
   const t = useText();
   const [term, setTerm] = useState("");
   const navigate = useNavigate();
   return <form className="hero-search" onSubmit={(e) => { e.preventDefault(); navigate({ to: "/treks", search: term ? { q: term } : {} }); }}>
-    <Search className="shrink-0" /><div className="min-w-0"><small className="!text-xs !text-stone-700">{t("FIND YOUR NEXT TREK")}</small><input className="min-h-11 !text-base" aria-label="Search trek, state or region" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search treks or regions" /></div><button className="min-h-11 shrink-0 sm:text-sm" aria-label="Search treks">{t("Search treks")}{" "}<ArrowRight /></button>
+    <Search className="shrink-0" /><div className="min-w-0"><small className="!text-xs !text-stone-700">{t("FIND YOUR NEXT TREK")}</small><input className="min-h-11 !text-base" aria-label="Search trek, state or region" value={term} onChange={(e) => setTerm(e.target.value)} placeholder={tx("Search treks or regions")} /></div><button className="min-h-11 shrink-0 sm:text-sm" aria-label="Search treks">{t("Search treks")}{" "}<ArrowRight /></button>
   </form>;
 }
 
@@ -133,8 +141,10 @@ export function Lightbox({ items, index, onClose }: { items: { image: string; ca
 }
 
 export function NotFound() {
+  const tx = useText();
+
   const t = useText();
-  return <section className="success"><Mountain /><span className="eyebrow">{t("404 / OFF TRAIL")}</span><h1>THIS PATH ENDS HERE.</h1><p>{t("Head back to known ground and pick another route.")}</p><Link className="button button--orange" to="/">{t("Back home")}{" "}<ArrowRight /></Link></section>;
+  return <section className="success"><Mountain /><span className="eyebrow">{t("404 / OFF TRAIL")}</span><h1>{tx("THIS PATH ENDS HERE.")}</h1><p>{t("Head back to known ground and pick another route.")}</p><Link className="button button--orange" to="/">{t("Back home")}{" "}<ArrowRight /></Link></section>;
 }
 
 export function useSite() {

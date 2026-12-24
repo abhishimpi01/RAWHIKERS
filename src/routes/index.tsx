@@ -25,6 +25,8 @@ component: Home,
 });
 
 function Home() {
+  const tx = useText();
+
   const t = useText();
   const { treks, gallery, upcoming, testimonials } = Route.useLoaderData();
   const regions = [...new Set(treks.map(t => t.state))];
@@ -56,7 +58,7 @@ function Home() {
     </section>
 
     <section className="section routes">
-      <SectionHead eyebrow={t("CURATED FOR THE CURIOUS")} title={t("TOP TREKKING ROUTES")} copy={t("Tried, loved and remembered—our most storied trails across the Indian Himalayas.")} action={<div className="pills" role="group" aria-label="Route view">{(["featured", "region"] as const).map(view => <button key={view} aria-pressed={routeView === view} className={routeView === view ? "active" : ""} onClick={() => setRouteView(view)}>{view === "featured" ? "Featured" : "By region"}</button>)}</div>} />
+      <SectionHead eyebrow={t("CURATED FOR THE CURIOUS")} title={t("TOP TREKKING ROUTES")} copy={t("Tried, loved and remembered—our most storied trails across the Indian Himalayas.")} action={<div className="pills" role="group" aria-label="Route view">{(["featured", "region"] as const).map(view => <button key={view} aria-pressed={routeView === view} className={routeView === view ? "active" : ""} onClick={() => setRouteView(view)}>{view === "featured" ? tx("Featured") : tx("By region")}</button>)}</div>} />
       {routeView === "region" && <div className="pills mb-6" role="group" aria-label="Choose region">{regions.map(r => <button key={r} className={r === region ? "active" : ""} aria-pressed={r === region} onClick={() => setRegion(r)}>{r}</button>)}</div>}
       <div className="card-scroll" ref={row}>{shownTreks.map(t => <TrekCard key={t.slug} trek={t} />)}</div>
       {shownTreks.length > 1 && <div className="scroll-controls"><button aria-label="Previous treks" onClick={() => row.current?.scrollBy({ left: -390 })}><ArrowLeft /></button><button aria-label="Next treks" onClick={() => row.current?.scrollBy({ left: 390 })}><ArrowRight /></button></div>}
@@ -69,7 +71,7 @@ function Home() {
 
     <section className="section season-section">
       <SectionHead eyebrow={t("THE MOUNTAINS KEEP CHANGING")} title={t("EXPLORE BY SEASON")} />
-      <div className="season-grid">{["Spring", "Summer", "Monsoon", "Autumn", "Winter"].map((s, i) => <Link to="/treks" search={{ season: s }} key={s} style={{ backgroundImage: `url(${treks[[4, 1, 2, 11, 0][i]! % (treks.length || 1)]?.image}), url(${t(heroAsset.url)})` }}><span>{s}</span><small>{treks.filter(t => t.season === s).length} TREKS <ArrowUpRight /></small></Link>)}</div>
+      <div className="season-grid">{["Spring", "Summer", "Monsoon", "Autumn", "Winter"].map((s, i) => <Link to="/treks" search={{ season: s }} key={s} style={{ backgroundImage: `url(${treks[[4, 1, 2, 11, 0][i]! % (treks.length || 1)]?.image}), url(${t(heroAsset.url)})` }}><span>{s}</span><small>{treks.filter(t => t.season === s).length}{" "}{tx("TREKS")}{" "}<ArrowUpRight /></small></Link>)}</div>
     </section>
 
     <section className="section difficulty">
@@ -80,7 +82,7 @@ function Home() {
 
     <section className="section upcoming-home">
       <SectionHead eyebrow={t("PLAN YOUR SEASON")} title={t("UPCOMING TREKS")} action={<Link className="text-link min-h-11 !text-sm" to="/upcoming">{t("View all departures")}{" "}<ArrowRight /></Link>} />
-      <div className="grid gap-3">{upcoming.slice(0, 4).map(d => <article className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto_auto]" key={d.id}><div><h3 className="text-lg font-bold">{d.name}</h3><p className="text-sm text-stone-700">{d.location}</p></div><p className="col-start-1 text-sm font-medium lg:col-start-auto">{d.start} – {d.end}</p><p className="col-start-1 text-sm text-stone-700 lg:col-start-auto">{d.duration} days · {d.difficulty}</p><b className="text-sm max-lg:row-start-2">₹{inr(d.price)}</b><Link className="grid size-11 place-items-center rounded-full bg-[#1F3D2B] text-white max-lg:row-start-1" aria-label={`View ${d.name} trek details`} to="/treks/$slug" params={{ slug: d.slug }}><ArrowUpRight className="size-5" /></Link></article>)}</div>
+      <div className="grid gap-3">{upcoming.slice(0, 4).map(d => <article className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto_auto]" key={d.id}><div><h3 className="text-lg font-bold">{d.name}</h3><p className="text-sm text-stone-700">{d.location}</p></div><p className="col-start-1 text-sm font-medium lg:col-start-auto">{d.start} – {d.end}</p><p className="col-start-1 text-sm text-stone-700 lg:col-start-auto">{d.duration}{" "}{tx("days ·")}{" "}{d.difficulty}</p><b className="text-sm max-lg:row-start-2">₹{inr(d.price)}</b><Link className="grid size-11 place-items-center rounded-full bg-[#1F3D2B] text-white max-lg:row-start-1" aria-label={`View ${d.name} trek details`} to="/treks/$slug" params={{ slug: d.slug }}><ArrowUpRight className="size-5" /></Link></article>)}</div>
     </section>
 
     <section className="section testimonials">
@@ -88,7 +90,7 @@ function Home() {
       <div className="grid-4">{testimonials.map(({ author_name: name, trek_name: trek, quote: text }) => <article className="quote flex flex-col border border-stone-200 !p-5" key={name}><div className="stars !text-[#97501e]" aria-label="5 out of 5 stars">★★★★★</div><p className="!my-3 !min-h-0 flex-1 !text-base">“{text}”</p><div><span>{name.split(" ").map(n => n[0]).join("")}</span><b className="!text-sm">{name}<small className="!text-sm !text-stone-700">{trek}</small></b></div></article>)}</div>
     </section>
 
-    <section className="instagram-block"><div><Instagram /><span><b>@RAWHIKERS</b></span><a className="min-h-11 items-center !text-sm" href="https://instagram.com/rawhikers/" target="_blank" rel="noreferrer">{t("View profile")}{" "}<ArrowUpRight /></a></div><div>{gallery.slice(4, 10).map(g => <TrailPhoto key={g.id} src={g.image} />)}</div></section>
+    <section className="instagram-block"><div><Instagram /><span><b>{tx("@RAWHIKERS")}</b></span><a className="min-h-11 items-center !text-sm" href="https://instagram.com/rawhikers/" target="_blank" rel="noreferrer">{t("View profile")}{" "}<ArrowUpRight /></a></div><div>{gallery.slice(4, 10).map(g => <TrailPhoto key={g.id} src={g.image} />)}</div></section>
     <section className="cta"><span>{t("THE MOUNTAINS")}<br />{t("WON'T WAIT.")}</span><div><p>{t("Tell us where you want to go. We’ll help you find the right trail.")}</p><Link className="button button--orange" to="/enquiry">{t("Enquire now")}{" "}<ArrowRight /></Link></div></section>
   </div>;
 }
