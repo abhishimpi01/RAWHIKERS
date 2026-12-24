@@ -19,8 +19,8 @@ export const Route = createFileRoute("/treks_/$slug")({
 loader: () => fetchTreks(),
 head: ({ params, loaderData }) => {
     const trek = loaderData?.find(t => t.slug === params.slug);
-    const title = `${trek?.name ?? "Trek not found"} | RawHikers`;
-    const description = trek?.summary ?? "Find your next mountain trail with RawHikers.";
+    const title = trek?.metaTitle || `${trek?.name ?? "Trek not found"} | RawHikers`;
+    const description = trek?.metaDescription || trek?.summary || "Find your next mountain trail with RawHikers.";
     return { meta: [{ title }, { name: "description", content: description }, { property: "og:title", content: title }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, ...(trek ? [{ property: "og:image", content: trek.image }, { name: "twitter:image", content: trek.image }] : [])] };
   },
 component: TrekDetail,

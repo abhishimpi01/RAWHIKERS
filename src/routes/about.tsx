@@ -1,3 +1,4 @@
+import { seo } from "@/lib/seo";
 import { useText } from "@/lib/site-text";
 
 import { MessageCircle, Mountain, ShieldCheck, Trees } from "lucide-react";
@@ -13,7 +14,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/about")({
 loader: async () => { const [treks, sections] = await Promise.all([fetchTreks(), fetchAbout()]); return { treks, sections }; },
-head: () => ({ meta: [{ title: "Our Story | RawHikers" }, { name: "description", content: "Discover the RawHikers story, values and passion for authentic mountain adventures." }, { property: "og:title", content: "Our Story | RawHikers" }, { property: "og:description", content: "Discover the RawHikers story, values and passion for authentic mountain adventures." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+head: ({ matches }) => seo(matches, { meta: [{ title: "Our Story | RawHikers" }, { name: "description", content: "Discover the RawHikers story, values and passion for authentic mountain adventures." }, { property: "og:title", content: "Our Story | RawHikers" }, { property: "og:description", content: "Discover the RawHikers story, values and passion for authentic mountain adventures." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 component: About,
 });
 

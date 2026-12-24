@@ -1,3 +1,4 @@
+import { seo } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { useText } from "@/lib/site-text";
 import { fetchDepartures, fetchGallery, fetchTreks } from "@/lib/live-treks";
@@ -20,7 +21,7 @@ loader: async () => {
   const { data: testimonials } = await (supabase as any).from("testimonials").select("author_name, trek_name, quote").eq("is_published", true).order("sort_order");
   return { treks, gallery, upcoming: await fetchDepartures(treks), testimonials: (testimonials ?? []) as { author_name: string; trek_name: string | null; quote: string }[] };
 },
-head: () => ({ meta: [{ title: "Real Mountains. Real Stories. | RawHikers" }, { name: "description", content: "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers." }, { property: "og:title", content: "Real Mountains. Real Stories. | RawHikers" }, { property: "og:description", content: "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+head: ({ matches }) => seo(matches, { meta: [{ title: "Real Mountains. Real Stories. | RawHikers" }, { name: "description", content: "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers." }, { property: "og:title", content: "Real Mountains. Real Stories. | RawHikers" }, { property: "og:description", content: "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 component: Home,
 });
 
@@ -71,12 +72,12 @@ function Home() {
 
     <section className="section season-section">
       <SectionHead eyebrow={t("THE MOUNTAINS KEEP CHANGING")} title={t("EXPLORE BY SEASON")} />
-      <div className="season-grid">{["Spring", "Summer", "Monsoon", "Autumn", "Winter"].map((s, i) => <Link to="/treks" search={{ season: s }} key={s} style={{ backgroundImage: `url(${treks[[4, 1, 2, 11, 0][i]! % (treks.length || 1)]?.image}), url(${t(heroAsset.url)})` }}><span>{s}</span><small>{treks.filter(t => t.season === s).length}{" "}{tx("TREKS")}{" "}<ArrowUpRight /></small></Link>)}</div>
+      <div className="season-grid">{["Spring", "Summer", "Monsoon", "Autumn", "Winter"].map((s, i) => <Link to="/treks" search={{ season: s }} key={s} style={{ backgroundImage: `url(${treks[[4, 1, 2, 11, 0][i]! % (treks.length || 1)]?.image}), url(${t(heroAsset.url)})` }}><span>{tx(s)}</span><small>{treks.filter(t => t.season === s).length}{" "}{tx("TREKS")}{" "}<ArrowUpRight /></small></Link>)}</div>
     </section>
 
     <section className="section difficulty">
       <SectionHead eyebrow={t("FIND YOUR EDGE")} title={t("EXPLORE BY DIFFICULTY")} />
-      <div className="difficulty__chips">{["Easy", "Easy–Moderate", "Moderate", "Difficult", "Challenging"].map(d => <button className={difficulty === d ? "active" : ""} onClick={() => setDifficulty(d)} key={d}>{d}</button>)}</div>
+      <div className="difficulty__chips">{["Easy", "Easy–Moderate", "Moderate", "Difficult", "Challenging"].map(d => <button className={difficulty === d ? "active" : ""} onClick={() => setDifficulty(d)} key={d}>{tx(d)}</button>)}</div>
       <div className="grid-3">{treks.filter(t => t.difficulty === difficulty).slice(0, 3).map(t => <TrekCard key={t.slug} trek={t} />)}</div>
     </section>
 
