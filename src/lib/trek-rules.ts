@@ -20,4 +20,4 @@ export function validateEnquiry(fd: FormData) {
 }
 
 // 5 days is shown as 5D/4N.
-export const formatDuration = (days: number) => `${days}D/${Math.max(days - 1, 0)}N`;
+export const formatDuration = (days: number, nights?: number | null) => `${days}D/${nights ?? Math.max(days - 1, 0)}N`;

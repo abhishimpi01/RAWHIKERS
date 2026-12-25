@@ -11,7 +11,7 @@ export const groups: Record<string, Record<string, Table>> = {
     enquiry_notes: { label: "Enquiry notes", fields: "enquiry_id:@enquiries!, note:long!" },
   },
   Treks: {
-    treks: { label: "Treks", soft: true, fields: "name!, slug!, location!, duration_days:num!, starting_price:num!, status:draft|published|archived, region_id:@regions, state_id:@states, difficulty_id:@difficulty_levels, max_altitude_ft:num, max_altitude_label, distance_km:num, short_description:long, overview:long, activity, start_point, end_point, meals, accommodation, preparation:json, is_featured:bool, featured_order:num, meta_title, meta_description:long" },
+    treks: { label: "Treks", soft: true, fields: "name!, slug!, location!, duration_days:num!, duration_nights:num, starting_price:num!, status:draft|published|archived, region_id:@regions, state_id:@states, difficulty_id:@difficulty_levels, max_altitude_ft:num, max_altitude_label, distance_km:num, short_description:long, overview:long, activity, start_point, end_point, meals, accommodation, preparation:json, is_featured:bool, featured_order:num, meta_title, meta_description:long" },
     trek_itineraries: { label: "Itinerary days", fields: "trek_id:@treks!, day_number:num!, title!, route, description:long, distance_km:num, duration_label, start_altitude_ft:num, end_altitude_ft:num, image_url:image" },
     trek_departures: { label: "Departures", fields: "trek_id:@treks!, start_date:date!, end_date:date!, price:num, notes:long, is_published:bool" },
     trek_images: { label: "Photos", fields: "trek_id:@treks!, media_id:@media_library!, type:cover|gallery, sort_order:num" },

@@ -1,4 +1,4 @@
-export type Trek = {
+export type Trek = { nights?: number | null;
   slug: string;
   name: string;
   region: string;

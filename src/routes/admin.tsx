@@ -198,7 +198,7 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
           : f.type.includes("|") ? f.type.split("|").map((o) => [o, title(o)]) : null;
         return (
           <label key={f.name} className="grid gap-1 text-sm font-bold">
-            {title(f.name)}{f.required && " *"}
+            {f.name === "duration_nights" ? "Duration nights (blank means days minus one)" : title(f.name)}{f.required && " *"}
             {f.type === "image" && (
               <>
                 {values[f.name] && <img src={values[f.name]!.replace(/^branding/, "/media/branding")} alt="" className="max-h-24 w-fit bg-stone-300 p-1" />}

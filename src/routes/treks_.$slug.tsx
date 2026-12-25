@@ -48,7 +48,7 @@ function TrekContent({ trek }: { trek: LiveTrek }) {
     .map((p, i) => ({ image: p.image, caption: p.caption || `${trek.name} trail — photo ${i + 1}` }));
   const days = trek.days;
   const facts = [
-    [Mountain, "Activity", trek.activity || "Guided trekking"], [Clock3, "Duration", formatDuration(trek.duration)], [Zap, "Difficulty", trek.difficulty],
+    [Mountain, "Activity", trek.activity || "Guided trekking"], [Clock3, "Duration", formatDuration(trek.duration, trek.nights)], [Zap, "Difficulty", trek.difficulty],
     [MapPin, "Start point", trek.start || trek.location.split(",")[0]], [MapPin, "End point", trek.end || days[days.length - 1]?.title || trek.location], [Sunrise, "Max altitude", trek.altitude],
     [TentTree, "Meals", trek.meals || "Ask us"], [TentTree, "Accommodation", trek.stay || "Ask us"], ...(trek.totalDistance ? [[Mountain, "Distance", trek.totalDistance] as const] : []), [CalendarDays, "Best season", trek.months.join(", ")],
   ] as const;

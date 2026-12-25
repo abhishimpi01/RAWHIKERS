@@ -48,7 +48,7 @@ function Upcoming() {
     {filtered.length ? <div className="grid gap-5 xl:grid-cols-2">{filtered.map(d => <article className="grid overflow-hidden rounded-2xl border border-stone-200 bg-white sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" key={d.id}>
       <TrailPhoto className="h-48 w-full object-cover sm:h-full sm:min-h-60" src={d.image} />
       <div className="p-5 sm:p-6"><p className="mb-3 text-sm font-bold text-[#1F3D2B]">{d.location}</p><h3 className="mb-4 text-2xl font-extrabold">{d.name}</h3>
-        <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><CalendarDays className="size-4 shrink-0" /> {d.start} – {d.end}</p><p className="mb-5 flex items-center gap-2 text-sm text-stone-700"><Clock3 className="size-4 shrink-0" /> {formatDuration(d.duration)}{" "}<span aria-hidden="true">·</span> {d.difficulty}</p>
+        <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><CalendarDays className="size-4 shrink-0" /> {d.start} – {d.end}</p><p className="mb-5 flex items-center gap-2 text-sm text-stone-700"><Clock3 className="size-4 shrink-0" /> {formatDuration(d.duration, d.nights)}{" "}<span aria-hidden="true">·</span> {d.difficulty}</p>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4"><b className="text-lg">₹{inr(d.price)}</b><Link className="button button--dark !text-sm" to="/treks/$slug" params={{ slug: d.slug }}>{tx("View details")}{" "}<ArrowUpRight /></Link></div>
       </div></article>)}</div> : <div className="rounded-xl bg-white p-8"><h2 className="mb-3 text-2xl">{tx("No matching departures")}</h2><p>{tx("Try another month, difficulty or trek.")}</p></div>}
   </section></>;

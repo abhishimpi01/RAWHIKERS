@@ -97,7 +97,7 @@ export function TrekCard({ trek }: { trek: Trek }) {
   return <article className="trek-card">
     <Link to="/treks/$slug" params={{ slug: trek.slug }} aria-label={`Explore ${trek.name}`} className="trek-card__image"><TrailPhoto src={trek.image} /><span className="tag !bg-[#1F3D2B] !text-xs">{trek.difficulty}</span></Link>
     <div className="trek-card__body [&>span]:!items-center [&>span]:!text-sm [&>span]:!normal-case [&>span]:!text-stone-700"><span><MapPin /> {trek.location}</span><h3 className="!leading-tight">{trek.name}</h3><p className="!mb-4 !text-sm !leading-relaxed !text-stone-700">{trek.summary}</p>
-      <div className="trek-card__facts !grid !gap-2 [&_span]:!items-start [&_span]:!text-sm [&_svg]:shrink-0"><span><Clock3 /> {formatDuration(trek.duration)}{" · "}{" "}{trek.season}</span><span><CalendarDays /> {trek.months.join(", ")}</span></div>
+      <div className="trek-card__facts !grid !gap-2 [&_span]:!items-start [&_span]:!text-sm [&_svg]:shrink-0"><span><Clock3 /> {formatDuration(trek.duration, trek.nights)}{" · "}{" "}{trek.season}</span><span><CalendarDays /> {trek.months.join(", ")}</span></div>
       <div className="trek-card__foot !items-center gap-2"><div><small className="!text-xs !text-stone-700">{t("STARTING FROM")}</small><b>₹{inr(trek.price)}</b></div><Link className="min-h-11 !text-sm" to="/treks/$slug" params={{ slug: trek.slug }}>{t("View details")}{" "}<ArrowUpRight /></Link></div>
     </div>
   </article>;
