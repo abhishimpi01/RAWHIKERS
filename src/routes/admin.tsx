@@ -1,3 +1,4 @@
+import { type Folder, TrekFolders } from "@/components/admin-treks";
 import { SiteText } from "@/components/admin-text";
 import { Upload } from "@/components/admin-upload";
 import { type FormEvent, useEffect, useState } from "react";
@@ -72,6 +73,7 @@ function Admin() {
 }
 
 function Manager() {
+  const [folder, setFolder] = useState<Folder>({ state: "", trek: "" });
   const [table, setTable] = useState("enquiries");
   const [editing, setEditing] = useState<Row | null>(null);
   const [search, setSearch] = useState("");
@@ -102,7 +104,7 @@ function Manager() {
         <button className="text-sm underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </nav>
       <main className="grid content-start gap-4 p-5">
-        {table === "site_text" ? <SiteText /> : <>
+        {table === "site_text" ? <SiteText /> : table in groups["Treks"]! ? <><h1 className="text-2xl">{config.label}</h1><TrekFolders key={table} table={table} folder={folder} setFolder={setFolder} Editor={Editor} /></> : <>
         <h1 className="text-2xl">{config.label}</h1>
         {editing ? (
           <Editor key={`${table}-${editing.id}`} table={table} row={editing} refs={refs.data ?? {}} onDone={refresh} onCancel={() => setEditing(null)} />
@@ -126,7 +128,7 @@ function Manager() {
   );
 }
 
-function Editor({ table, row, refs, onDone, onCancel }: { table: string; row: Row; refs: Record<string, Row[]>; onDone: () => void; onCancel: () => void }) {
+function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: string[]; table: string; row: Row; refs: Record<string, Row[]>; onDone: () => void; onCancel: () => void }) {
   const config = tables[table]!;
   const fields = parseFields(config.fields);
   const initial = (name: string, type: string) => {
@@ -151,7 +153,8 @@ function Editor({ table, row, refs, onDone, onCancel }: { table: string; row: Ro
 
   const save = (e: FormEvent) => {
     e.preventDefault();
-    const payload: Row = {};
+    // A new row starts with the values its folder supplies.
+    const payload: Row = row.id ? {} : { ...row };
     try {
       for (const f of fields) {
         const v = values[f.name] ?? "";
@@ -170,7 +173,7 @@ function Editor({ table, row, refs, onDone, onCancel }: { table: string; row: Ro
 
   return (
     <form className="grid max-w-2xl gap-3" onSubmit={save}>
-      {fields.map((f) => {
+      {fields.filter((f) => !hide.includes(f.name)).map((f) => {
         const props = { className: input, value: values[f.name] ?? "", required: f.required, disabled: f.readOnly, onChange: (e: { target: { value: string } }) => setValues({ ...values, [f.name]: e.target.value }) };
         const options = f.type.startsWith("@") ? (refs[f.name] ?? []).map((r) => [r.id!, labelOf(r)])
           : f.type === "bool" ? [["true", "Yes"], ["false", "No"]]
