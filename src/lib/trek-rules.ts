@@ -18,3 +18,6 @@ export function validateEnquiry(fd: FormData) {
   if (fd.get("participants") && (!Number.isInteger(count) || count < 1)) next["participants"] = "Enter a whole number of at least 1";
   return next;
 }
+
+// 5 days is shown as 5D/4N.
+export const formatDuration = (days: number) => `${days}D/${Math.max(days - 1, 0)}N`;

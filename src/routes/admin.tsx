@@ -1,3 +1,4 @@
+import { BannerManager } from "@/components/admin-banners";
 import { type Folder, TrekFolders } from "@/components/admin-treks";
 import { SiteText } from "@/components/admin-text";
 import { Upload } from "@/components/admin-upload";
@@ -99,6 +100,7 @@ function Manager() {
       <div className="grid md:grid-cols-[15rem_1fr]">
       <nav className="bg-[#1F3D2B] p-4 text-white" aria-label="Content">
         <button aria-current={table === "site_text"} className="mb-3 block min-h-11 w-full rounded px-2 text-left text-sm font-bold aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => setTable("site_text")}>Website text</button>
+        <button aria-current={table === "banners"} className="mb-3 block min-h-11 w-full rounded px-2 text-left text-sm font-bold aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => setTable("banners")}>Homepage banners</button>
         {Object.entries(groups).map(([group, items]) => (
           <details key={group} open={group === "Inbox" || table in items} className="mb-3">
             <summary className="min-h-9 cursor-pointer text-sm font-bold text-[#CFE8F1]">{group}</summary>
@@ -109,7 +111,7 @@ function Manager() {
         ))}
       </nav>
       <main className="grid content-start gap-4 p-5">
-        {table === "site_text" ? <SiteText /> : table in groups["Treks"]! ? <><h1 className="text-2xl">{config.label}</h1><TrekFolders key={table} table={table} folder={folder} setFolder={setFolder} Editor={Editor} /></> : <>
+        {table === "banners" ? <BannerManager /> : table === "site_text" ? <SiteText /> : table in groups["Treks"]! ? <><h1 className="text-2xl">{config.label}</h1><TrekFolders key={table} table={table} folder={folder} setFolder={setFolder} Editor={Editor} /></> : <>
         <h1 className="text-2xl">{config.label}</h1>
         {notice && !editing && <p role="status" className="rounded-md bg-green-100 px-3 py-2 text-sm text-green-900">{notice}</p>}
         {editing ? (

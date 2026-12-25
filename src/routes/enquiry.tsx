@@ -1,3 +1,4 @@
+import { formatDuration } from "@/lib/trek-rules";
 import { seo } from "@/lib/seo";
 import { useText } from "@/lib/site-text";
 import { Turnstile } from "@/components/turnstile";
@@ -90,7 +91,7 @@ function Enquiry() {
         {formError && <p className="text-sm text-red-800 sm:col-span-2" role="alert">{tx(formError)}</p>}
       </form>
       <aside className="grid content-start gap-5" aria-label="Trek and contact information">
-        {chosen ? <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white"><TrailPhoto src={chosen.image} className="h-48 w-full object-cover" /><div className="grid gap-2 p-5"><h2 className="text-2xl">{chosen.name}</h2><p className="text-sm">{chosen.location} · {chosen.duration}{" "}{tx("days ·")}{" "}{chosen.difficulty}</p><Link className="inline-flex min-h-11 items-center gap-2 text-sm font-bold underline underline-offset-4" to="/treks/$slug" params={{ slug: chosen.slug }}>{tx("View trek details")}{" "}<ArrowUpRight className="size-4" /></Link></div></div> :
+        {chosen ? <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white"><TrailPhoto src={chosen.image} className="h-48 w-full object-cover" /><div className="grid gap-2 p-5"><h2 className="text-2xl">{chosen.name}</h2><p className="text-sm">{chosen.location} · {formatDuration(chosen.duration)}{" · "}{" "}{chosen.difficulty}</p><Link className="inline-flex min-h-11 items-center gap-2 text-sm font-bold underline underline-offset-4" to="/treks/$slug" params={{ slug: chosen.slug }}>{tx("View trek details")}{" "}<ArrowUpRight className="size-4" /></Link></div></div> :
           <div className="rounded-2xl bg-[#1F3D2B] p-6 text-white"><Mountain className="mb-4 size-8 text-[#CFE8F1]" /><h2 className="mb-3 text-2xl">{tx("Still choosing a trail?")}</h2><p className="mb-4 text-sm leading-relaxed">{tx("Compare the duration and difficulty of all 12 treks before you decide.")}</p><Link className="inline-flex min-h-11 items-center gap-2 text-sm font-bold underline underline-offset-4" to="/treks">{tx("Compare treks")}{" "}<ArrowUpRight className="size-4" /></Link></div>}
         <div className="rounded-2xl border border-stone-200 bg-white p-5"><h3 className="mb-2 font-extrabold">{tx("Other ways to connect")}</h3><a className="contact-pill !text-sm" href="https://wa.me/919999999999"><MessageCircle />{" "}{tx("WhatsApp (sample number)")}</a><a className="contact-pill !text-sm" href="https://instagram.com/rawhikers/"><Instagram />{" "}{tx("Instagram")}</a></div>
       </aside>
