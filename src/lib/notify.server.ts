@@ -1,11 +1,16 @@
-export async function captchaPassed(token: string) {
+export async function captchaPassed(token: string, action: "enquiry" | "contact") {
   const secret = process.env["TURNSTILE_SECRET_KEY"];
-  if (!secret) return true; // not configured: forms keep working
+  // Local development works without keys; the live site rejects if the secret is missing.
+  if (!secret) return !import.meta.env.PROD;
+  if (!token || token.length > 2048) return false;
+  // Optional comma-separated list, for example your live domain.
+  const hosts = (process.env["TURNSTILE_HOSTNAMES"] ?? "").split(",").map((h) => h.trim()).filter(Boolean);
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST", body: new URLSearchParams({ secret, response: token }), signal: AbortSignal.timeout(8000),
     });
-    return ((await res.json()) as { success?: boolean }).success === true;
+    const result = (await res.json()) as { success?: boolean; action?: string; hostname?: string };
+    return result.success === true && result.action === action && (!hosts.length || hosts.includes(result.hostname ?? ""));
   } catch {
     return false;
   }
