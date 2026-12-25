@@ -24,11 +24,12 @@ export function TrekFolders({ table, folder, setFolder, Editor }: { table: strin
   const config = groups["Treks"]![table]!;
   const [round, setRound] = useState(0);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const base = useQuery({
     queryKey: ["folders"],
     queryFn: async () => {
-      const [states, regions, difficulty, categories, treks] = await Promise.all([all("states", "sort_order"), all("regions"), all("difficulty_levels", "sort_order"), all("trek_categories"), all("treks", "name", (q) => q.is("deleted_at", null))]);
-      return { states, treks, refs: { state_id: states, region_id: regions, difficulty_id: difficulty, category_id: categories } as Record<string, Row[]> };
+      const [states, regions, difficulty, categories, treks, media] = await Promise.all([all("states", "sort_order"), all("regions"), all("difficulty_levels", "sort_order"), all("trek_categories"), all("treks", "name", (q) => q.is("deleted_at", null)), all("media_library")]);
+      return { states, treks, refs: { state_id: states, region_id: regions, difficulty_id: difficulty, category_id: categories, media_id: media } as Record<string, Row[]> };
     },
   });
   const isTreks = table === "treks";
@@ -39,7 +40,7 @@ export function TrekFolders({ table, folder, setFolder, Editor }: { table: strin
   const rows = useQuery({ queryKey: ["trek-rows", table, folder.trek], enabled: !isTreks && !!folder.trek, queryFn: () => all(table, order, (q) => q.eq("trek_id", folder.trek)) });
   const options = useQuery({ queryKey: ["options", link?.ref], enabled: !!link, queryFn: () => all(link!.ref, link!.ref === "months" ? "month_number" : "sort_order") });
 
-  const refresh = () => { setRound((n) => n + 1); void base.refetch(); if (folder.trek) void rows.refetch(); };
+  const refresh = () => { setNotice("Changes saved."); setRound((n) => n + 1); void base.refetch(); if (folder.trek) void rows.refetch(); };
   const toggle = async (id: string, existing?: Row) => {
     const result = existing ? await db.from(table).delete().eq("id", existing["id"]) : await db.from(table).insert({ trek_id: folder.trek, [link!.column]: id });
     setError(result.error?.message ?? "");
@@ -66,6 +67,7 @@ export function TrekFolders({ table, folder, setFolder, Editor }: { table: strin
 
   return (
     <div className="grid max-w-3xl gap-3">
+      {notice && <p role="status" className="rounded-md bg-green-100 px-3 py-2 text-sm text-green-900">{notice}</p>}
       <nav className="flex flex-wrap gap-2 text-sm" aria-label="Folder path">
         <button className="underline" onClick={() => setFolder({ state: "", trek: "" })}>All states</button>
         {state && <button className="underline" onClick={() => setFolder({ state: folder.state, trek: "" })}>/ {state["name"]}</button>}
@@ -73,7 +75,7 @@ export function TrekFolders({ table, folder, setFolder, Editor }: { table: strin
       </nav>
       {!state && (
         <div className="grid gap-2 sm:grid-cols-2">
-          {base.data.states.map((s) => <button key={s["id"]} className={tile} onClick={() => setFolder({ state: s["id"], trek: "" })}>📁 {s["name"]} ({base.data.treks.filter((t) => t["state_id"] === s["id"]).length})</button>)}
+          {base.data.states.map((s) => <button key={s["id"]} className={tile} onClick={() => setFolder({ state: s["id"], trek: "" })}>{s["name"]} ({base.data.treks.filter((t) => t["state_id"] === s["id"]).length})</button>)}
         </div>
       )}
       {state && isTreks && (
@@ -84,7 +86,7 @@ export function TrekFolders({ table, folder, setFolder, Editor }: { table: strin
       )}
       {state && !isTreks && !trek && (
         <div className="grid gap-2 sm:grid-cols-2">
-          {inState.map((t) => <button key={t["id"]} className={tile} onClick={() => setFolder({ ...folder, trek: t["id"] })}>📁 {t["name"]}</button>)}
+          {inState.map((t) => <button key={t["id"]} className={tile} onClick={() => setFolder({ ...folder, trek: t["id"] })}>{t["name"]}</button>)}
           {inState.length === 0 && <p>No treks in this state yet. Add one under Treks first.</p>}
         </div>
       )}

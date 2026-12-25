@@ -4,7 +4,8 @@ import { Turnstile } from "@/components/turnstile";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, CircleCheck, Camera as Instagram, MessageCircle, Mountain, ShieldCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { treks } from "@/lib/trek-data";
+import { useQuery } from "@tanstack/react-query";
+import { fetchTreks } from "@/lib/live-treks";
 
 import { useServerFn } from "@tanstack/react-start";
 import { queryOptions, useMutation, useSuspenseQuery } from "@tanstack/react-query";
@@ -36,7 +37,8 @@ function Enquiry() {
   const pre = choices.treks.find(t => t.slug === params.trek);
   const [selectedTrek, setSelectedTrek] = useState(pre?.slug ?? "");
   useEffect(() => { setSelectedTrek(choices.treks.find(t => t.slug === params.trek)?.slug ?? ""); }, [params.trek, choices.treks]);
-  const chosen = treks.find(t => t.slug === selectedTrek);
+  const { data: liveTreks } = useQuery({ queryKey: ["live-treks"], queryFn: fetchTreks });
+  const chosen = liveTreks?.find(t => t.slug === selectedTrek);
   const save = useServerFn(submitEnquiry);
   const mutation = useMutation({ mutationFn: save });
   const submitting = useRef(false);

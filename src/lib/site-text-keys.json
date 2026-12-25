@@ -80,26 +80,8 @@
   "path": "/",
   "sections": [
    {
-    "name": "Google title and description",
+    "name": "1. Hero banner",
     "keys": [
-     "Real Mountains. Real Stories. | RawHikers",
-     "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers."
-    ]
-   },
-   {
-    "name": "Top of page",
-    "keys": [
-     "Moderate",
-     "Real Adventures",
-     "Authentic trails and nature without the gloss.",
-     "Real Connections",
-     "Small groups, shared miles and lifelong friendships.",
-     "Beyond Comfort Zones",
-     "Challenge yourself and meet your stronger side.",
-     "Nature First",
-     "Respect for mountains, communities and every trail.",
-     "Stories That Stay",
-     "Moments you will carry long after the descent.",
      "SMALL GROUPS · BIG MOUNTAINS",
      "REAL MOUNTAINS.",
      "REAL STORIES.",
@@ -113,7 +95,7 @@
     ]
    },
    {
-    "name": "Curated for the curious",
+    "name": "2. Top trekking routes",
     "keys": [
      "CURATED FOR THE CURIOUS",
      "TOP TREKKING ROUTES",
@@ -123,15 +105,25 @@
     ]
    },
    {
-    "name": "Our way of the wild",
+    "name": "3. Why RawHikers",
     "keys": [
+     "Real Adventures",
+     "Authentic trails and nature without the gloss.",
+     "Real Connections",
+     "Small groups, shared miles and lifelong friendships.",
+     "Beyond Comfort Zones",
+     "Challenge yourself and meet your stronger side.",
+     "Nature First",
+     "Respect for mountains, communities and every trail.",
+     "Stories That Stay",
+     "Moments you will carry long after the descent.",
      "OUR WAY OF THE WILD",
      "WHY RAWHIKERS?",
      "We design journeys that feel personal, grounded and genuinely wild."
     ]
    },
    {
-    "name": "The mountains keep changing",
+    "name": "4. Explore by season",
     "keys": [
      "THE MOUNTAINS KEEP CHANGING",
      "EXPLORE BY SEASON",
@@ -144,18 +136,19 @@
     ]
    },
    {
-    "name": "Find your edge",
+    "name": "5. Explore by difficulty",
     "keys": [
      "FIND YOUR EDGE",
      "EXPLORE BY DIFFICULTY",
      "Easy",
      "Easy–Moderate",
+     "Moderate",
      "Difficult",
      "Challenging"
     ]
    },
    {
-    "name": "Plan your season",
+    "name": "6. Upcoming treks",
     "keys": [
      "PLAN YOUR SEASON",
      "UPCOMING TREKS",
@@ -163,15 +156,32 @@
     ]
    },
    {
-    "name": "Trail notes",
+    "name": "7. Testimonials",
     "keys": [
      "TRAIL NOTES",
-     "STORIES FROM OUR PEOPLE",
+     "STORIES FROM OUR PEOPLE"
+    ]
+   },
+   {
+    "name": "8. Instagram",
+    "keys": [
      "@RAWHIKERS",
-     "View profile",
+     "View profile"
+    ]
+   },
+   {
+    "name": "9. Closing call to action",
+    "keys": [
      "THE MOUNTAINS",
      "WON'T WAIT.",
      "Tell us where you want to go. We’ll help you find the right trail."
+    ]
+   },
+   {
+    "name": "Google title and description",
+    "keys": [
+     "Real Mountains. Real Stories. | RawHikers",
+     "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers."
     ]
    }
   ]

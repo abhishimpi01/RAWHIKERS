@@ -46,7 +46,7 @@ export function SiteText() {
           <h2 className="flex justify-between text-lg">{p.page}<a className="text-sm underline" href={p.path} target="_blank" rel="noreferrer">View page</a></h2>
           {(p.page === "Home" || p.page === "About") && !term && (
             <label className="grid gap-1 rounded-md border bg-white p-3 font-bold">Hero image (shared by Home and About)
-              <Upload label="hero image" onError={setStatus} onDone={(url) => set(heroAsset.url, url)} />
+              <Upload name="hero" onError={setStatus} onDone={(url) => set(heroAsset.url, url)} />
               {values[heroAsset.url] && <img src={values[heroAsset.url]} alt="" className="max-h-32 w-fit" />}
             </label>
           )}

@@ -21,7 +21,7 @@ const tables = Object.assign({}, ...Object.values(groups)) as (typeof groups)[st
 const input = "min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 disabled:bg-stone-100";
 const button = "min-h-11 rounded-md bg-[#1F3D2B] px-4 text-sm font-bold text-white disabled:opacity-50";
 const title = (s: string) => s.replace(/_id$/, "").replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
-const labelOf = (r: Row) => String(r["name"] ?? r["title"] ?? r["reference_no"] ?? r["full_name"] ?? r["author_name"] ?? r["question"] ?? r["text"] ?? r["caption"] ?? r["alt_text"] ?? r["key"] ?? r["site_name"] ?? r["start_date"] ?? r["note"] ?? r["url"] ?? r.id);
+const labelOf = (r: Row) => String(r["name"] ?? r["title"] ?? r["reference_no"] ?? r["full_name"] ?? r["author_name"] ?? r["question"] ?? r["text"] ?? r["caption"] ?? r["alt_text"] ?? r["key"] ?? r["email"] ?? r["start_date"] ?? r["note"] ?? r["url"] ?? r.id);
 
 async function load(table: string): Promise<Row[]> {
   const soft = tables[table]?.soft;
@@ -87,25 +87,31 @@ function Manager() {
   const refName = (field: string, id: unknown) => { const r = refs.data?.[field]?.find((x) => x.id === id); return r ? labelOf(r) : ""; };
   const describe = (r: Row) => [...fields.filter((f) => f.type.startsWith("@")).map((f) => refName(f.name, r[f.name])), labelOf(r) === r.id ? "" : labelOf(r), r["day_number"] ? `day ${r["day_number"]}` : "", r["status"]].filter(Boolean).join(", ");
   const shown = (rows.data ?? []).filter((r) => describe(r).toLowerCase().includes(search.toLowerCase()));
-  const refresh = () => { setEditing(null); void rows.refetch(); };
+  const [notice, setNotice] = useState("");
+  const refresh = () => { setNotice("Changes saved."); setEditing(null); void rows.refetch(); };
 
   return (
-    <div className="grid min-h-screen bg-stone-50 text-stone-900 md:grid-cols-[14rem_1fr]">
+    <div className="min-h-screen bg-stone-50 text-stone-900">
+      <header className="flex items-center justify-between border-b bg-white px-5 py-3">
+        <strong>RawHikers Admin</strong>
+        <div className="flex gap-4 text-sm"><a className="underline" href="/" target="_blank" rel="noreferrer">View website</a><button className="underline" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
+      </header>
+      <div className="grid md:grid-cols-[15rem_1fr]">
       <nav className="bg-[#1F3D2B] p-4 text-white" aria-label="Content">
-        <button aria-current={table === "site_text"} className="mb-3 block min-h-11 w-full rounded px-2 text-left text-sm font-bold aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => setTable("site_text")}>✏️ Website text</button>
+        <button aria-current={table === "site_text"} className="mb-3 block min-h-11 w-full rounded px-2 text-left text-sm font-bold aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => setTable("site_text")}>Website text</button>
         {Object.entries(groups).map(([group, items]) => (
           <details key={group} open={group === "Inbox" || table in items} className="mb-3">
-            <summary className="min-h-9 cursor-pointer text-sm font-bold text-[#CFE8F1]">📁 {group}</summary>
+            <summary className="min-h-9 cursor-pointer text-sm font-bold text-[#CFE8F1]">{group}</summary>
             {Object.entries(items).map(([key, t]) => (
-              <button key={key} aria-current={key === table} className="block min-h-9 w-full rounded px-2 text-left text-sm aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => { setTable(key); setEditing(null); setSearch(""); }}>{t.label}</button>
+              <button key={key} aria-current={key === table} className="block min-h-9 w-full rounded px-2 text-left text-sm aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => { setTable(key); setEditing(null); setSearch(""); setFolder({ state: "", trek: "" }); }}>{t.label}</button>
             ))}
           </details>
         ))}
-        <button className="text-sm underline" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </nav>
       <main className="grid content-start gap-4 p-5">
         {table === "site_text" ? <SiteText /> : table in groups["Treks"]! ? <><h1 className="text-2xl">{config.label}</h1><TrekFolders key={table} table={table} folder={folder} setFolder={setFolder} Editor={Editor} /></> : <>
         <h1 className="text-2xl">{config.label}</h1>
+        {notice && !editing && <p role="status" className="rounded-md bg-green-100 px-3 py-2 text-sm text-green-900">{notice}</p>}
         {editing ? (
           <Editor key={`${table}-${editing.id}`} table={table} row={editing} refs={refs.data ?? {}} onDone={refresh} onCancel={() => setEditing(null)} />
         ) : (
@@ -124,6 +130,7 @@ function Manager() {
         )}
         </>}
       </main>
+      </div>
     </div>
   );
 }
@@ -140,6 +147,14 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [added, setAdded] = useState<Row[]>([]);
+  // Creates the media entry and selects it, so there is no separate trip to Media.
+  const addMedia = async (url: string) => {
+    const { data, error: failed } = await db.from("media_library").insert({ url }).select().single();
+    if (failed) return setError(failed.message);
+    setAdded((a) => [...a, data as Row]);
+    setValues((v) => ({ ...v, media_id: (data as Row).id! }));
+  };
 
   // Both writes ask for the row back: RLS can otherwise change nothing without raising an error.
   const run = async (write: () => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>) => {
@@ -164,6 +179,7 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
       }
     } catch { return setError("One of the JSON fields isn’t valid JSON."); }
     if (row.id && !Object.keys(payload).length) return onCancel();
+    if (values["start_date"] && values["end_date"] && values["end_date"] < values["start_date"]) return setError("End date can’t be before the start date.");
     void run(() => row.id ? db.from(table).update(payload).eq("id", row.id).select("id") : db.from(table).insert(payload).select("id"));
   };
 
@@ -175,7 +191,7 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
     <form className="grid max-w-2xl gap-3" onSubmit={save}>
       {fields.filter((f) => !hide.includes(f.name)).map((f) => {
         const props = { className: input, value: values[f.name] ?? "", required: f.required, disabled: f.readOnly, onChange: (e: { target: { value: string } }) => setValues({ ...values, [f.name]: e.target.value }) };
-        const options = f.type.startsWith("@") ? (refs[f.name] ?? []).map((r) => [r.id!, labelOf(r)])
+        const options = f.type.startsWith("@") ? [...(refs[f.name] ?? []), ...(f.name === "media_id" ? added : [])].map((r) => [r.id!, labelOf(r)])
           : f.type === "bool" ? [["true", "Yes"], ["false", "No"]]
           : f.type.includes("|") ? f.type.split("|").map((o) => [o, title(o)]) : null;
         return (
@@ -184,12 +200,20 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
             {f.type === "image" && (
               <>
                 {values[f.name] && <img src={values[f.name]!.replace(/^branding/, "/media/branding")} alt="" className="max-h-24 w-fit bg-stone-300 p-1" />}
-                <Upload label={title(f.name)} onError={setError} onDone={(url) => setValues((v) => ({ ...v, [f.name]: url }))} />
+                <Upload name={f.name} onError={setError} onDone={(url) => setValues((v) => ({ ...v, [f.name]: url }))} />
+              </>
+            )}
+            {f.type === "@media_library" && (
+              <>
+                {values[f.name] && <img src={String([...(refs[f.name] ?? []), ...added].find((r) => r.id === values[f.name])?.["url"] ?? "")} alt="" className="max-h-24 w-fit rounded" />}
+                <Upload name="photo" onError={setError} onDone={(url) => void addMedia(url)} />
               </>
             )}
             {options ? <select {...props}><option value="">{f.required ? "Choose one" : "Not set"}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               : f.type === "long" || f.type === "json" ? <textarea {...props} rows={f.type === "json" ? 8 : 4} />
-              : <input {...props} type={f.type === "num" ? "number" : f.type === "date" ? "date" : "text"} step="any" />}
+              : <input {...props} type={f.type === "num" ? "number" : f.type === "date" ? "date" : "text"} step="any" min={f.name === "rating" ? 1 : ["latitude", "longitude"].includes(f.name) ? undefined : 0} max={f.name === "rating" ? 5 : undefined} pattern={f.name === "slug" ? "[a-z0-9]+(-[a-z0-9]+)*" : undefined} title={f.name === "slug" ? "Lowercase letters, numbers and hyphens" : undefined} />
+              }
+              {f.name === "slug" && <span className="text-xs font-normal text-stone-600">Lowercase letters, numbers and hyphens, for example kedarkantha-trek.</span>}
           </label>
         );
       })}

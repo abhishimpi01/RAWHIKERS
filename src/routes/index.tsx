@@ -18,8 +18,8 @@ import { z } from "zod";
 export const Route = createFileRoute("/")({
 loader: async () => {
   const [treks, gallery] = await Promise.all([fetchTreks(), fetchGallery()]);
-  const { data: testimonials } = await (supabase as any).from("testimonials").select("author_name, trek_name, quote").eq("is_published", true).order("sort_order");
-  return { treks, gallery, upcoming: await fetchDepartures(treks), testimonials: (testimonials ?? []) as { author_name: string; trek_name: string | null; quote: string }[] };
+  const { data: testimonials } = await (supabase as any).from("testimonials").select("author_name, trek_name, quote, rating, avatar_url").eq("is_published", true).order("sort_order");
+  return { treks, gallery, upcoming: await fetchDepartures(treks), testimonials: (testimonials ?? []) as { author_name: string; trek_name: string | null; quote: string; rating: number | null; avatar_url: string | null }[] };
 },
 head: ({ matches }) => seo(matches, { meta: [{ title: "Real Mountains. Real Stories. | RawHikers" }, { name: "description", content: "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers." }, { property: "og:title", content: "Real Mountains. Real Stories. | RawHikers" }, { property: "og:description", content: "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
 component: Home,
@@ -34,7 +34,7 @@ function Home() {
   const row = useRef<HTMLDivElement>(null);
   const [routeView, setRouteView] = useState<"featured" | "region">("featured");
   const [region, setRegion] = useState(regions[0]);
-  const shownTreks = routeView === "featured" ? treks.slice(0, 6) : treks.filter(t => t.state === region);
+  const shownTreks = routeView === "featured" ? (treks.some(t => t.featured) ? treks.filter(t => t.featured) : treks).slice(0, 6) : treks.filter(t => t.state === region);
   useEffect(() => { row.current?.scrollTo({ left: 0, behavior: "instant" }); }, [routeView, region]);
   const [difficulty, setDifficulty] = useState("Moderate");
   const why = [
@@ -88,7 +88,7 @@ function Home() {
 
     <section className="section testimonials">
       <SectionHead eyebrow={t("TRAIL NOTES")} title={t("STORIES FROM OUR PEOPLE")} />
-      <div className="grid-4">{testimonials.map(({ author_name: name, trek_name: trek, quote: text }) => <article className="quote flex flex-col border border-stone-200 !p-5" key={name}><div className="stars !text-[#97501e]" aria-label="5 out of 5 stars">★★★★★</div><p className="!my-3 !min-h-0 flex-1 !text-base">“{text}”</p><div><span>{name.split(" ").map(n => n[0]).join("")}</span><b className="!text-sm">{name}<small className="!text-sm !text-stone-700">{trek}</small></b></div></article>)}</div>
+      <div className="grid-4">{testimonials.map(({ author_name: name, trek_name: trek, quote: text, rating, avatar_url: avatar }) => <article className="quote flex flex-col border border-stone-200 !p-5" key={name}><div className="stars !text-[#97501e]" aria-label={`${rating ?? 5} out of 5 stars`}>{"★".repeat(Math.round(rating ?? 5))}</div>{avatar && <img src={avatar} alt="" className="mt-3 size-12 rounded-full object-cover" />}<p className="!my-3 !min-h-0 flex-1 !text-base">“{text}”</p><div><span>{name.split(" ").map(n => n[0]).join("")}</span><b className="!text-sm">{name}<small className="!text-sm !text-stone-700">{trek}</small></b></div></article>)}</div>
     </section>
 
     <section className="instagram-block"><div><Instagram /><span><b>{tx("@RAWHIKERS")}</b></span><a className="min-h-11 items-center !text-sm" href="https://instagram.com/rawhikers/" target="_blank" rel="noreferrer">{t("View profile")}{" "}<ArrowUpRight /></a></div><div>{gallery.slice(4, 10).map(g => <TrailPhoto key={g.id} src={g.image} />)}</div></section>

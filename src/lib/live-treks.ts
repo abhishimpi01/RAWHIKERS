@@ -3,9 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Trek } from "./trek-data";
 
 export type LiveTrek = Trek & {
-  days: { title: string; route: string; text: string; distance: string; time: string; altitude: string }[];
+  days: { title: string; route: string; text: string; distance: string; image: string; time: string; altitude: string }[];
   activity: string; start: string; end: string; meals: string; stay: string; preparation: [string, string][];
   metaTitle: string; metaDescription: string;
+  featured: boolean; totalDistance: string; overview: string; photos: { image: string; caption: string }[];
   highlights: string[]; included: string[]; excluded: string[]; faqs: { question: string; answer: string }[];
 };
 
@@ -16,7 +17,7 @@ const feet = (n: number | null) => (n == null ? "" : `${n.toLocaleString("en-IN"
 export async function fetchTreks(): Promise<LiveTrek[]> {
   // Filter explicitly: a signed-in admin can also read drafts.
   const { data, error } = await (supabase as unknown as SupabaseClient).from("treks")
-    .select("*, regions(name), states(name), difficulty_levels(name), trek_months(months(name, month_number)), trek_seasons(seasons(name)), trek_images(type, sort_order, media_library(url)), trek_itineraries(*), trek_highlights(*), trek_inclusions(*), trek_exclusions(*), trek_faqs(*)")
+    .select("*, regions(name), states(name), difficulty_levels(name), trek_months(months(name, month_number)), trek_seasons(seasons(name)), trek_images(type, sort_order, media_library(url, caption)), trek_itineraries(*), trek_highlights(*), trek_inclusions(*), trek_exclusions(*), trek_faqs(*)")
     .eq("status", "published").is("deleted_at", null).order("featured_order").order("created_at");
   if (error) throw error;
   return (data as R[]).map((t) => {
@@ -31,7 +32,7 @@ export async function fetchTreks(): Promise<LiveTrek[]> {
       image: (images.find((i) => i["type"] === "cover") ?? images[0])?.["media_library"]?.url ?? "",
       summary: t["short_description"] ?? "",
       days: sorted(t["trek_itineraries"], "day_number").map((d) => ({
-        title: d["title"], route: d["route"] ?? "", text: d["description"] ?? "",
+        image: (d["image_url"] ?? "") as string, title: d["title"], route: d["route"] ?? "", text: d["description"] ?? "",
         distance: d["distance_km"] ? `${d["distance_km"]} km` : "Road / rest", time: d["duration_label"] ?? "",
         altitude: [feet(d["start_altitude_ft"]), feet(d["end_altitude_ft"])].filter(Boolean).join(" → "),
       })),
@@ -39,6 +40,8 @@ export async function fetchTreks(): Promise<LiveTrek[]> {
       preparation: ([["Fitness", "fitness"], ["Things to carry", "things_to_carry"], ["Safety", "safety"], ["Important", "important"]] as const)
         .flatMap(([heading, key]): [string, string][] => (t["preparation"]?.[key] ? [[heading, String(t["preparation"][key])]] : [])),
       metaTitle: t["meta_title"] ?? "", metaDescription: t["meta_description"] ?? "",
+      featured: !!t["is_featured"], totalDistance: t["distance_km"] ? `${t["distance_km"]} km` : "", overview: t["overview"] ?? "",
+      photos: images.filter((i) => i["media_library"]?.url).map((i) => ({ image: i["media_library"].url, caption: i["media_library"].caption ?? "" })),
       highlights: sorted(t["trek_highlights"]).map((x) => x["text"]),
       included: sorted(t["trek_inclusions"]).map((x) => x["text"]),
       excluded: sorted(t["trek_exclusions"]).map((x) => x["text"]),

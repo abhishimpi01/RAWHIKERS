@@ -42,7 +42,7 @@ function Explore() {
     ["month", "MONTH", ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]],
     ["difficulty", "DIFFICULTY", ["Easy", "Easy–Moderate", "Moderate", "Difficult", "Challenging"]],
     ["season", "SEASON", ["Spring", "Summer", "Monsoon", "Autumn", "Winter"]],
-    ["region", "REGION", ["Uttarakhand", "Himachal Pradesh", "Kashmir", "Sikkim", "Maharashtra"]],
+    ["region", "REGION", [...new Set(treks.map(x => x.state))].filter(Boolean)],
     ["duration", "DURATION", ["4", "6", "9"]],
     ["price", "MAX PRICE", ["10000", "15000", "25000"]],
   ] as const;
