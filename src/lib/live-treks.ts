@@ -79,6 +79,6 @@ export async function fetchAbout() {
   // "## Heading" followed by its text, as stored in the About page.
   return String(data?.content ?? "").split(/^## /m).slice(1).map((part) => {
     const [heading = "", ...body] = part.split("\n");
-    return [heading.trim(), body.join(" ").trim()] as const;
+    return [heading.trim(), body.join("\n").trim()] as const;
   });
 }
