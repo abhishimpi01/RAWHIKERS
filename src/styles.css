@@ -242,3 +242,10 @@ p{text-wrap:pretty}
   .prep-grid{grid-template-columns:minmax(0,1fr)}
   .footer{padding-top:40px;gap:28px}
 }
+
+/* Trek detail: stacked paragraphs, full-width text, number beside each preparation heading. */
+.content-block>.rich-text{color:#545454}
+.timeline__body>.rich-text{display:block;color:#666;margin-bottom:16px}
+.prep-grid header{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.prep-grid header b{color:var(--orange);font-size:13px;flex:none}
+.prep-grid header h3{margin:0;min-width:0}
