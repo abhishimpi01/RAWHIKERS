@@ -1,3 +1,6 @@
+import { WhySection } from "@/components/why-section";
+import { Carousel } from "@/components/carousel";
+import { ReviewCard } from "@/components/review-card";
 import { formatDuration } from "@/lib/trek-rules";
 import { HeroSlider } from "@/components/hero-slider";
 import { defaultBanners, fetchBanners } from "@/lib/banners";
@@ -5,8 +8,8 @@ import { seo } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
 import { useText } from "@/lib/site-text";
 import { fetchDepartures, fetchGallery, fetchTreks } from "@/lib/live-treks";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Camera as Instagram, MessageCircle, Mountain, Sunrise, Trees, Zap } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, ArrowUpRight, Camera as Instagram } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import heroAsset from "@/assets/rawhikers-hero.png.asset.json";
@@ -34,19 +37,10 @@ function Home() {
   const t = useText();
   const { treks, gallery, upcoming, testimonials, banners } = Route.useLoaderData();
   const regions = [...new Set(treks.map(t => t.state))];
-  const row = useRef<HTMLDivElement>(null);
   const [routeView, setRouteView] = useState<"featured" | "region">("featured");
   const [region, setRegion] = useState(regions[0]);
   const shownTreks = routeView === "featured" ? (treks.some(t => t.featured) ? treks.filter(t => t.featured) : treks).slice(0, 6) : treks.filter(t => t.state === region);
-  useEffect(() => { row.current?.scrollTo({ left: 0, behavior: "instant" }); }, [routeView, region]);
   const [difficulty, setDifficulty] = useState("Moderate");
-  const why = [
-    [t("Real Adventures"), t("Authentic trails and nature without the gloss."), Mountain],
-    [t("Real Connections"), t("Small groups, shared miles and lifelong friendships."), MessageCircle],
-    [t("Beyond Comfort Zones"), t("Challenge yourself and meet your stronger side."), Zap],
-    [t("Nature First"), t("Respect for mountains, communities and every trail."), Trees],
-    [t("Stories That Stay"), t("Moments you will carry long after the descent."), Sunrise],
-  ] as const;
   return <div className="[&_.button]:min-h-11 [&_.button]:!text-sm [&_.pills_button]:min-h-11 [&_.pills_button]:!text-sm [&_.difficulty__chips_button]:min-h-11 [&_.difficulty__chips_button]:!text-sm">
     <HeroSlider banners={banners ?? defaultBanners(tx)}>
       <SearchBar />
@@ -56,14 +50,10 @@ function Home() {
     <section className="section routes">
       <SectionHead eyebrow={t("CURATED FOR THE CURIOUS")} title={t("TOP TREKKING ROUTES")} copy={t("Tried, loved and remembered—our most storied trails across the Indian Himalayas.")} action={<div className="pills" role="group" aria-label="Route view">{(["featured", "region"] as const).map(view => <button key={view} aria-pressed={routeView === view} className={routeView === view ? "active" : ""} onClick={() => setRouteView(view)}>{view === "featured" ? tx("Featured") : tx("By region")}</button>)}</div>} />
       {routeView === "region" && <div className="pills mb-6" role="group" aria-label="Choose region">{regions.map(r => <button key={r} className={r === region ? "active" : ""} aria-pressed={r === region} onClick={() => setRegion(r)}>{r}</button>)}</div>}
-      <div className="card-scroll" ref={row}>{shownTreks.map(t => <TrekCard key={t.slug} trek={t} />)}</div>
-      {shownTreks.length > 1 && <div className="scroll-controls"><button aria-label="Previous treks" onClick={() => row.current?.scrollBy({ left: -390 })}><ArrowLeft /></button><button aria-label="Next treks" onClick={() => row.current?.scrollBy({ left: 390 })}><ArrowRight /></button></div>}
+      <Carousel key={routeView + region} label="treks">{shownTreks.map(t => <TrekCard key={t.slug} trek={t} />)}</Carousel>
     </section>
 
-    <section className="section why">
-      <SectionHead eyebrow={t("OUR WAY OF THE WILD")} title={t("WHY RAWHIKERS?")} copy={t("We design journeys that feel personal, grounded and genuinely wild.")} />
-      <div className="grid gap-px overflow-hidden rounded-2xl border border-white/25 bg-white/25 sm:grid-cols-2 lg:grid-cols-5">{why.map(([title, copy, Icon]) => <article key={title as string} className="group bg-[#1F3D2B] p-5 transition duration-300 hover:bg-[#2b5540] hover:shadow-[inset_0_0_0_2px_#CFE8F1] sm:p-6"><Icon className="mb-6 size-7 text-[#CFE8F1] transition-transform duration-300 motion-safe:group-hover:scale-125" /><h3 className="mb-2 text-lg font-bold">{title as string}</h3><p className="text-sm leading-relaxed text-[#E7F2ED]">{copy as string}</p></article>)}</div>
-    </section>
+    <WhySection images={treks.map(t => t.image).filter(Boolean)} />
 
     <section className="section season-section">
       <SectionHead eyebrow={t("THE MOUNTAINS KEEP CHANGING")} title={t("EXPLORE BY SEASON")} />
@@ -83,7 +73,7 @@ function Home() {
 
     <section className="section testimonials">
       <SectionHead eyebrow={t("TRAIL NOTES")} title={t("STORIES FROM OUR PEOPLE")} />
-      <div className="grid-4">{testimonials.map(({ author_name: name, trek_name: trek, quote: text, rating, avatar_url: avatar }) => <article className="quote flex flex-col border border-stone-200 !p-5" key={name}><div className="stars !text-[#97501e]" aria-label={`${rating ?? 5} out of 5 stars`}>{"★".repeat(Math.round(rating ?? 5))}</div>{avatar && <img src={avatar} alt="" className="mt-3 size-12 rounded-full object-cover" />}<p className="!my-3 !min-h-0 flex-1 !text-base">“{text}”</p><div><span>{name.split(" ").map(n => n[0]).join("")}</span><b className="!text-sm">{name}<small className="!text-sm !text-stone-700">{trek}</small></b></div></article>)}</div>
+      {testimonials.length ? <Carousel label="stories">{testimonials.map((story, i) => <ReviewCard key={i} story={story} />)}</Carousel> : <p>Stories are coming soon.</p>}
     </section>
 
     <section className="instagram-block"><div><Instagram /><span><b>{tx("@RAWHIKERS")}</b></span><a className="min-h-11 items-center !text-sm" href="https://instagram.com/rawhikers/" target="_blank" rel="noreferrer">{t("View profile")}{" "}<ArrowUpRight /></a></div><div>{gallery.slice(4, 10).map(g => <TrailPhoto key={g.id} src={g.image} />)}</div></section>

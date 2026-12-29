@@ -9,7 +9,7 @@ export function HeroSlider({ banners, children }: { banners: Banner[]; children:
   const current = Math.min(index, count - 1);
   const move = (step: number) => setIndex((current + step + count) % count);
   return (
-    <section className="hero !block !h-auto !min-h-0 !p-0" aria-roledescription="carousel" aria-label="Featured banners">
+    <section className="hero !block !h-auto !min-h-0 !p-0 !overflow-visible relative z-30" aria-roledescription="carousel" aria-label="Featured banners">
       <div className="overflow-hidden" onTouchStart={(e) => setTouch(e.touches[0]!.clientX)} onTouchEnd={(e) => { const d = e.changedTouches[0]!.clientX - touch; if (count > 1 && Math.abs(d) > 50) move(d < 0 ? 1 : -1); }}>
         <div className="flex transition-transform duration-700 ease-in-out motion-reduce:transition-none" style={{ transform: `translateX(-${current * 100}%)` }}>
           {banners.map((b, i) => (

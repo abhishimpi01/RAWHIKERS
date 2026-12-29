@@ -1,3 +1,4 @@
+import { useSuggestions } from "@/components/search-suggest";
 import { formatDuration } from "@/lib/trek-rules";
 import { useText } from "@/lib/site-text";
 import { useQuery } from "@tanstack/react-query";
@@ -109,8 +110,9 @@ export function SearchBar() {
   const t = useText();
   const [term, setTerm] = useState("");
   const navigate = useNavigate();
+  const suggest = useSuggestions(term);
   return <form className="hero-search" onSubmit={(e) => { e.preventDefault(); navigate({ to: "/treks", search: term ? { q: term } : {} }); }}>
-    <Search className="shrink-0" /><div className="min-w-0"><small className="!text-xs !text-stone-700">{t("FIND YOUR NEXT TREK")}</small><input className="min-h-11 !text-base" aria-label="Search trek, state or region" value={term} onChange={(e) => setTerm(e.target.value)} placeholder={tx("Search treks or regions")} /></div><button className="min-h-11 shrink-0 sm:text-sm" aria-label="Search treks">{t("Search treks")}{" "}<ArrowRight /></button>
+    <Search className="shrink-0" /><div className="relative min-w-0"><small className="!text-xs !text-stone-700">{t("FIND YOUR NEXT TREK")}</small><input {...suggest.inputProps} className="min-h-11 !text-base" aria-label="Search trek, state or region" value={term} onChange={(e) => { setTerm(e.target.value); suggest.reset(); }} placeholder={tx("Search treks or regions")} />{suggest.list}</div><button className="min-h-11 shrink-0 sm:text-sm" aria-label="Search treks">{t("Search treks")}{" "}<ArrowRight /></button>
   </form>;
 }
 

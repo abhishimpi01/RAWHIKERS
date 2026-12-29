@@ -1,3 +1,4 @@
+import { MediaFolders } from "@/components/admin-media";
 import { BannerManager } from "@/components/admin-banners";
 import { type Folder, TrekFolders } from "@/components/admin-treks";
 import { SiteText } from "@/components/admin-text";
@@ -22,7 +23,8 @@ const tables = Object.assign({}, ...Object.values(groups)) as (typeof groups)[st
 const input = "min-h-11 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 disabled:bg-stone-100";
 const button = "min-h-11 rounded-md bg-[#1F3D2B] px-4 text-sm font-bold text-white disabled:opacity-50";
 const title = (s: string) => s.replace(/_id$/, "").replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
-const labelOf = (r: Row) => String(r["name"] ?? r["title"] ?? r["reference_no"] ?? r["full_name"] ?? r["author_name"] ?? r["question"] ?? r["text"] ?? r["caption"] ?? r["alt_text"] ?? r["key"] ?? r["email"] ?? r["start_date"] ?? r["note"] ?? r["url"] ?? r.id);
+// Enquiries are picked by person, with enough detail to tell similar names apart.
+const labelOf = (r: Row) => r["full_name"] ? [r["full_name"], r["phone"], r["reference_no"], String(r["created_at"]).slice(0, 10)].filter(Boolean).join(" · ") : String(r["name"] ?? r["title"] ?? r["reference_no"] ?? r["full_name"] ?? r["author_name"] ?? r["question"] ?? r["text"] ?? r["caption"] ?? r["alt_text"] ?? r["key"] ?? r["email"] ?? r["start_date"] ?? r["note"] ?? r["url"] ?? r.id);
 
 async function load(table: string): Promise<Row[]> {
   const soft = tables[table]?.soft;
@@ -83,11 +85,11 @@ function Manager() {
   const rows = useQuery({ queryKey: ["admin", table], queryFn: () => load(table) });
   const refs = useQuery({
     queryKey: ["admin-refs", table],
-    queryFn: async () => Object.fromEntries(await Promise.all(fields.filter((f) => f.type.startsWith("@")).map(async (f) => [f.name, await load(f.type.slice(1))] as const))),
+    queryFn: async () => Object.fromEntries(await Promise.all(fields.filter((f) => f.type.startsWith("@")).map(async (f) => [f.name, await load(f.type === "@trekname" ? "treks" : f.type.slice(1))] as const))),
   });
   const refName = (field: string, id: unknown) => { const r = refs.data?.[field]?.find((x) => x.id === id); return r ? labelOf(r) : ""; };
   const describe = (r: Row) => [...fields.filter((f) => f.type.startsWith("@")).map((f) => refName(f.name, r[f.name])), labelOf(r) === r.id ? "" : labelOf(r), r["day_number"] ? `day ${r["day_number"]}` : "", r["status"]].filter(Boolean).join(", ");
-  const shown = (rows.data ?? []).filter((r) => describe(r).toLowerCase().includes(search.toLowerCase()));
+  const shown = (rows.data ?? []).filter((r) => [describe(r), ...Object.values(r)].join(" ").toLowerCase().includes(search.toLowerCase()));
   const [notice, setNotice] = useState("");
   const refresh = () => { setNotice("Changes saved."); setEditing(null); void rows.refetch(); };
 
@@ -111,7 +113,7 @@ function Manager() {
         ))}
       </nav>
       <main className="grid content-start gap-4 p-5">
-        {table === "banners" ? <BannerManager /> : table === "site_text" ? <SiteText /> : table in groups["Treks"]! ? <><h1 className="text-2xl">{config.label}</h1><TrekFolders key={table} table={table} folder={folder} setFolder={setFolder} Editor={Editor} /></> : <>
+        {table === "media_library" ? <MediaFolders /> : table === "banners" ? <BannerManager /> : table === "site_text" ? <SiteText /> : table in groups["Treks"]! ? <><h1 className="text-2xl">{config.label}</h1><TrekFolders key={table} table={table} folder={folder} setFolder={setFolder} Editor={Editor} /></> : <>
         <h1 className="text-2xl">{config.label}</h1>
         {notice && !editing && <p role="status" className="rounded-md bg-green-100 px-3 py-2 text-sm text-green-900">{notice}</p>}
         {editing ? (
@@ -149,6 +151,7 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [find, setFind] = useState("");
   const [added, setAdded] = useState<Row[]>([]);
   // Creates the media entry and selects it, so there is no separate trip to Media.
   const addMedia = async (url: string) => {
@@ -182,6 +185,7 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
     } catch { return setError("One of the JSON fields isn’t valid JSON."); }
     if (row.id && !Object.keys(payload).length) return onCancel();
     if (values["start_date"] && values["end_date"] && values["end_date"] < values["start_date"]) return setError("End date can’t be before the start date.");
+    if (values["rating"] && !(Number(values["rating"]) >= 1 && Number(values["rating"]) <= 5)) return setError("Rating must be between 1 and 5 stars.");
     void run(() => row.id ? db.from(table).update(payload).eq("id", row.id).select("id") : db.from(table).insert(payload).select("id"));
   };
 
@@ -193,7 +197,7 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
     <form className="grid max-w-2xl gap-3" onSubmit={save}>
       {fields.filter((f) => !hide.includes(f.name)).map((f) => {
         const props = { className: input, value: values[f.name] ?? "", required: f.required, disabled: f.readOnly, onChange: (e: { target: { value: string } }) => setValues({ ...values, [f.name]: e.target.value }) };
-        const options = f.type.startsWith("@") ? [...(refs[f.name] ?? []), ...(f.name === "media_id" ? added : [])].map((r) => [r.id!, labelOf(r)])
+        const options = f.type.startsWith("@") ? [...(refs[f.name] ?? []), ...(f.name === "media_id" ? added : [])].map((r) => [f.type === "@trekname" ? labelOf(r) : r.id!, labelOf(r)])
           : f.type === "bool" ? [["true", "Yes"], ["false", "No"]]
           : f.type.includes("|") ? f.type.split("|").map((o) => [o, title(o)]) : null;
         return (
@@ -211,7 +215,8 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
                 <Upload name="photo" onError={setError} onDone={(url) => void addMedia(url)} />
               </>
             )}
-            {options ? <select {...props}><option value="">{f.required ? "Choose one" : "Not set"}</option>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            {f.type === "@enquiries" && <input className={input} type="search" aria-label="Find enquiry" placeholder="Type a name, phone or reference" value={find} onChange={(e) => setFind(e.target.value)} />}
+            {options ? <select {...props}><option value="">{f.required ? "Choose one" : "Not set"}</option>{[...options, ...(f.type === "@trekname" && values[f.name] && !options.some(([v]) => v === values[f.name]) ? [[values[f.name]!, values[f.name]!]] : [])].filter(([v, l]) => f.type !== "@enquiries" || v === values[f.name] || String(l).toLowerCase().includes(find.toLowerCase())).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               : f.type === "long" || f.type === "json" ? <textarea {...props} rows={f.type === "json" ? 8 : 4} />
               : <input {...props} type={f.type === "num" ? "number" : f.type === "date" ? "date" : "text"} step="any" min={f.name === "rating" ? 1 : ["latitude", "longitude"].includes(f.name) ? undefined : 0} max={f.name === "rating" ? 5 : undefined} pattern={f.name === "slug" ? "[a-z0-9]+(-[a-z0-9]+)*" : undefined} title={f.name === "slug" ? "Lowercase letters, numbers and hyphens" : undefined} />
               }

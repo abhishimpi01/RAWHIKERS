@@ -28,7 +28,7 @@ export const groups: Record<string, Record<string, Table>> = {
     site_settings: { label: "Site settings", fixed: true, noAdd: true, fields: "logo_url:image, logo_on_dark_url:image, email, phone, whatsapp, instagram, youtube, office_address:long" },
   },
   Media: {
-    media_library: { label: "Media links", fields: "url:image!, alt_text, caption" },
+    media_library: { label: "Media folders", fields: "url:image!, alt_text, caption" },
     gallery_items: { label: "Gallery", fields: "media_id:@media_library!, category!, caption, trek_id:@treks, sort_order:num, is_published:bool" },
   },
   Lists: {
