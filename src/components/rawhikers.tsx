@@ -1,3 +1,4 @@
+import { HeaderActions, HeaderNav } from "@/components/site-header";
 import { useSuggestions } from "@/components/search-suggest";
 import { formatDuration } from "@/lib/trek-rules";
 import { useText } from "@/lib/site-text";
@@ -52,14 +53,14 @@ export function Header() {
   useEffect(() => setOpen(false), [location.pathname]);
   return (
     <>
-      <div className="topbar">
+      {location.pathname !== "/" && <div className="topbar">
         <span className="!text-xs !tracking-[.09em]">{t("GUIDED HIMALAYAN TREKS")}</span>
         <div><a href={social.instagram} target="_blank" aria-label="Instagram"><Instagram /></a><a href={social.youtube} target="_blank" aria-label="YouTube"><Youtube /></a><a href={wa} target="_blank" aria-label="WhatsApp"><MessageCircle /></a></div>
-      </div>
-      <header className="header" data-testid={hydrated ? "site-ready" : undefined}>
-        <Logo />
-        <nav className="!gap-4 !text-sm min-[1250px]:!gap-6">{nav.map(([label, href]) => <Link className="flex min-h-11 items-center after:!bottom-0" key={href} to={href} activeProps={{ className: "active" }} activeOptions={{ exact: true }}>{t(label)}</Link>)}</nav>
-        <div className="header__actions !gap-4"><a className="min-h-11 !text-sm max-[1220px]:!hidden" href={wa} target="_blank"><MessageCircle />{" "}{tx("Chat with us")}</a><Link className="button button--dark min-h-11 !text-sm" to="/enquiry">{t("Enquire now")}{" "}<ArrowUpRight /></Link></div>
+      </div>}
+      <header className={`header ${location.pathname === "/" ? "header--over" : ""}`} data-testid={hydrated ? "site-ready" : undefined}>
+        <Logo light={location.pathname === "/"} />
+        <HeaderNav />
+        <HeaderActions />
         <button className="menu min-h-11 min-w-11" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu className="mx-auto" /></button>
       </header>
       <div className={`drawer ${open ? "drawer--open" : ""}`} aria-hidden={!open} inert={!open}>
@@ -73,18 +74,26 @@ export function Header() {
 }
 
 export function Footer() {
-  const tx = useText();
-
   const t = useText();
   const social = useSite();
-  const wa = useWhatsApp();
-  return <footer className="footer [&>div>a:not(:first-child)]:!text-sm [&>div>a]:min-h-11 [&>div>a]:content-center [&>div>b]:!text-xs [&>span]:!text-xs [&_.footer__brand_p]:!text-sm">
-    <div className="footer__brand"><Logo light /><p>{t("Honest trails, small groups and stories that last longer than the summit.")}</p></div>
-    <div><b>{t("EXPLORE")}</b><Link to="/treks">{t("All treks")}</Link><Link to="/upcoming">{t("Upcoming departures")}</Link><Link to="/gallery">{t("Trail gallery")}</Link></div>
-    <div><b>{t("RAWHIKERS")}</b><Link to="/about">{t("Our story")}</Link><Link to="/contact">{t("Contact")}</Link><Link to="/enquiry">{t("Enquire")}</Link></div>
-    <div><b>{t("FIND US")}</b><a href={social.instagram} target="_blank">{t("Instagram")}</a><a href={social.youtube} target="_blank">{t("YouTube")}</a><a href={wa} target="_blank">{t("WhatsApp")}</a></div>
-    {["terms", "privacy"].map((slug) => <a key={slug} href={`/pages/${slug}`} className="capitalize">{slug}</a>)}<span>© {new Date().getFullYear()}{" "}{tx("RAWHIKERS. Built for the wild.")}</span>
-  </footer>;
+  const links = [["Treks", "/treks"], ["About Us", "/about"], ["Gallery", "/gallery"], ["Stories", "/#stories"], ["Contact Us", "/contact"]] as const;
+  return (
+    <footer className="site-footer">
+      <div className="site-footer__top">
+        <Logo light />
+        <nav aria-label="Footer">{links.map(([label, href]) => <a key={href} href={href}>{t(label)}</a>)}</nav>
+        <div className="site-footer__social">
+          <a href={social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram /></a>
+          <a href={social.youtube} target="_blank" rel="noreferrer" aria-label="YouTube"><Youtube /></a>
+          <a href={social.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle /></a>
+        </div>
+      </div>
+      <div className="site-footer__bottom">
+        <span>© {new Date().getFullYear()} RawHikers. {t("All rights reserved.")}</span>
+        <span><a href="/pages/privacy">{t("Privacy Policy")}</a> | <a href="/pages/terms">{t("Terms & Conditions")}</a></span>
+      </div>
+    </footer>
+  );
 }
 
 export function SectionHead({ eyebrow, title, copy, action }: { eyebrow: string; title: string; copy?: string; action?: ReactNode }) {

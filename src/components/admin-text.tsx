@@ -52,13 +52,13 @@ export function SiteText() {
           )}
           {p.page === "Home" && !term && (
             <details className="rounded-md border bg-white p-3">
-              <summary className="min-h-8 cursor-pointer font-bold">Why RawHikers pictures</summary>
+              <summary className="min-h-8 cursor-pointer font-bold">Why RawHikers and Our Journey pictures</summary>
               <div className="mt-3 grid gap-4">
-                {["side", "1", "2", "3", "4", "5"].map((n) => (
+                {["stories-image", "why-image-side", ...[1, 2, 3, 4, 5].map((n) => `why-image-${n}`), ...[1, 2, 3, 4, 5, 6].map((n) => `journey-image-${n}`)].map((n) => (
                   <div key={n} className="grid gap-1">
-                    <b>{n === "side" ? "Large side picture" : `Card ${n} picture`}</b>
-                    {values[`why-image-${n}`] && <img src={values[`why-image-${n}`]} alt="" className="max-h-24 w-fit rounded" />}
-                    <Upload name="avatar" onError={setStatus} onDone={(url) => set(`why-image-${n}`, url)} />
+                    <b>{n.replace("stories-image", "Testimonials background").replace("why-image-", "Why card ").replace("journey-image-", "Journey step ")}</b>
+                    {values[n] && <img src={values[n]} alt="" className="max-h-24 w-fit rounded" />}
+                    <Upload name="avatar" onError={setStatus} onDone={(url) => set(n, url)} />
                   </div>
                 ))}
               </div>
