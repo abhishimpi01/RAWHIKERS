@@ -72,6 +72,15 @@
      "Head back to known ground and pick another route.",
      "Back home"
     ]
+   },
+   {
+    "name": "Footer links",
+    "keys": [
+     "Stories",
+     "All rights reserved.",
+     "Privacy Policy",
+     "Terms & Conditions"
+    ]
    }
   ]
  },
@@ -86,6 +95,32 @@
      "2,000+ trekkers",
      "186 reviews",
      "Instagram followers"
+    ]
+   },
+   {
+    "name": "Header tagline, figures and Our Journey",
+    "keys": [
+     "Explore. Connect. Belong.",
+     "28K",
+     "4.9/5",
+     "OUR JOURNEY",
+     "Discover the RawHikers story.",
+     "A journey of mountains, people and a shared passion for exploring more — together.",
+     "Start Exploring",
+     "Our Story",
+     "Where it all began",
+     "Passion for Mountains",
+     "More than just trekking",
+     "Our Mission",
+     "Why we do this",
+     "Vision & Philosophy",
+     "What we believe",
+     "What We Stand For",
+     "Our values",
+     "Meet the Founders",
+     "The people behind",
+     "Treks",
+     "Enquiry Now"
     ]
    },
    {
@@ -176,6 +211,18 @@
     "keys": [
      "Real Mountains. Real Stories. | RawHikers",
      "Explore guided Himalayan treks, small groups and unforgettable trails with RawHikers."
+    ]
+   },
+   {
+    "name": "Testimonials and community",
+    "keys": [
+     "OUR COMMUNITY",
+     "Stories from the Mountains",
+     "Hear from fellow RawHikers who found more than just treks.",
+     "Join the RawHikers Community",
+     "Get trek updates, stories and more.",
+     "Enter your email",
+     "Subscribe"
     ]
    }
   ]

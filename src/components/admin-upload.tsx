@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const MB = 1024 * 1024;
 const rules = (name: string) =>
-  name === "hero" ? { width: 1920, height: 800, hint: "Landscape, at least 1920 × 800 px (Full HD 1920 × 1080 is ideal)" }
+  name === "hero" ? { width: 1600, height: 800, hint: "Landscape, at least 1600 × 800 px (Full HD 1920 × 1080 is ideal)" }
   : name.startsWith("logo") ? { width: 400, height: 80, hint: "Wide logo, at least 400 × 80 px (660 × 170 is ideal), transparent PNG" }
   : name.startsWith("avatar") ? { width: 200, height: 200, hint: "Square, at least 200 × 200 px" }
   : { width: 1200, height: 700, hint: "Landscape, at least 1200 × 700 px (1920 × 1280 is ideal)" };
@@ -38,10 +38,10 @@ export function Upload({ name, onDone, onError }: { name: string; onDone: (url: 
   };
   return (
     <span className="grid gap-1 font-normal">
-      <span className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded-md border border-[#1F3D2B] bg-white px-4 font-bold text-[#1F3D2B] focus-within:ring-2">
+      <label className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded-md border border-[#1F3D2B] bg-white px-4 font-bold text-[#1F3D2B] focus-within:ring-2">
         Upload image
         <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }} />
-      </span>
+      </label>
       <span className="text-xs text-stone-600">{rule.hint}. JPG, PNG or WebP.</span>
       <span role="status" className={`text-xs ${status.bad ? "text-red-800" : "text-green-800"}`}>{status.text}</span>
     </span>

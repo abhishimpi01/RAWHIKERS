@@ -8,6 +8,7 @@ export const groups: Record<string, Record<string, Table>> = {
   Inbox: {
     enquiries: { label: "Enquiries", soft: true, noAdd: true, fields: "=reference_no, =full_name, =phone, =email, =trek_name, =preferred_month, =participants, =message:long, status:new|contacted|closed|spam" },
     contact_messages: { label: "Messages", noAdd: true, fields: "=name, =email, =message:long, status:unread|read|replied" },
+    newsletter_subscribers: { label: "Subscribers", noAdd: true, fields: "=email" },
     enquiry_notes: { label: "Enquiry notes", fields: "enquiry_id:@enquiries!, note:long!" },
   },
   Treks: {
