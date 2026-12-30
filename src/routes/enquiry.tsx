@@ -1,9 +1,11 @@
+import { PageBanner } from "@/components/page-banner";
+import { Subscribe } from "@/components/community";
 import { formatDuration } from "@/lib/trek-rules";
 import { seo } from "@/lib/seo";
 import { useText } from "@/lib/site-text";
 import { Turnstile } from "@/components/turnstile";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, CircleCheck, Camera as Instagram, MessageCircle, Mountain, ShieldCheck } from "lucide-react";
+import { ArrowRight, CircleCheck, Mountain, Send, ShieldCheck, Users, Zap } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { fetchTreks } from "@/lib/live-treks";
@@ -38,8 +40,6 @@ function Enquiry() {
   const pre = choices.treks.find(t => t.slug === params.trek);
   const [selectedTrek, setSelectedTrek] = useState(pre?.slug ?? "");
   useEffect(() => { setSelectedTrek(choices.treks.find(t => t.slug === params.trek)?.slug ?? ""); }, [params.trek, choices.treks]);
-  const { data: liveTreks } = useQuery({ queryKey: ["live-treks"], queryFn: fetchTreks });
-  const chosen = liveTreks?.find(t => t.slug === selectedTrek);
   const save = useServerFn(submitEnquiry);
   const mutation = useMutation({ mutationFn: save });
   const submitting = useRef(false);
@@ -75,11 +75,18 @@ function Enquiry() {
   const fieldClass = "min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-normal aria-invalid:border-red-700";
   const field = (name: string) => ({ name, required: true, className: fieldClass, "aria-invalid": Boolean(errors[name]), "aria-describedby": errors[name] ? `enquiry-${name}` : undefined });
   const error = (name: string) => errors[name] && <span className="text-sm font-medium text-red-800" id={`enquiry-${name}`}>{tx(errors[name]!)}</span>;
-  return <><PageHero eyebrow={tx("HOME / ENQUIRY")} title={tx("LET'S FIND YOUR TRAIL.")} copy={tx("Tell us what you have in mind: the route, the time of year and who’s coming along.")} />
-    <section className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-[6vw] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <form className="grid gap-4 rounded-2xl border border-stone-200 bg-white p-5 sm:grid-cols-2 sm:p-8" onSubmit={submit} noValidate aria-busy={mutation.isPending}>
+  return <div className="cx"><PageBanner eyebrow={tx("PLAN YOUR NEXT ADVENTURE")} title={tx("Enquiry")} text={tx("Have a specific trek in mind? Want more details? Drop us an enquiry and we’ll get back to you soon.")} imageKey="enquiry-hero-image" />
+    <section className="cx-body">
+      <div>
+        <span className="cx-eyebrow">{tx("WHY ENQUIRE WITH US?")}</span><h2>{tx("Let’s Plan Your Next Trek Together")}</h2><p>{tx("Get personalised trek recommendations, check availability and ask any questions.")}</p>
+        <ul className="cx-cards">
+          {([[Mountain, "Expert Guidance", "Get the best trek suggestions"], [Zap, "Quick Response", "We reply within 24 hours"], [Users, "Trusted by Trekkers", "Be a part of our growing community"], [ShieldCheck, "Safe & Memorable Journeys", "Travel with confidence"]] as const).map(([Icon, title, note]) => <li key={title}><i><Icon /></i><span><b>{tx(title)}</b><small>{tx(note)}</small></span></li>)}
+        </ul>
+        <p className="cx-script">{tx("Adventure Awaits!")}</p>
+      </div>
+      <form className="cx-form cx-form--enquiry" onSubmit={submit} noValidate aria-busy={mutation.isPending}>
         <input name="website" aria-label="Leave this blank" tabIndex={-1} autoComplete="off" className="hidden" />
-        <div className="sm:col-span-2"><h2 className="mb-2 text-2xl">{tx("Your trek enquiry")}</h2><p className="text-sm text-stone-700">{tx("Fields marked * are required.")}</p></div>
+        <header className="cx-wide"><h2><Send />{tx("Enquiry Form")}</h2><p>{tx("Fill in the details below and we’ll get back to you soon.")}</p></header>
         {([["name", "Full name", "text", "name"], ["phone", "Mobile", "tel", "tel"], ["email", "Email", "email", "email"] ] as const).map(([name, label, type, autoComplete]) => <label className="grid content-start gap-2 text-sm font-bold" key={name}>{label} *<input {...field(name)} type={type} autoComplete={autoComplete} />{error(name)}</label>)}
         <label className="grid content-start gap-2 text-sm font-bold">{tx("Trek interested in *")}<select {...field("trek")} value={selectedTrek} onChange={e => setSelectedTrek(e.target.value)}><option value="">{tx("Select a trek")}</option>{choices.treks.map(t => <option key={t.slug} value={t.slug}>{t.name}</option>)}</select>{error("trek")}</label>
         <label className="grid content-start gap-2 text-sm font-bold">{tx("Preferred month *")}<select {...field("month")}><option value="">{tx("Select month")}</option>{choices.months.map(m => <option key={m.name} value={m.name}>{new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, m.month_number - 1, 1))}</option>)}</select>{error("month")}</label>
@@ -87,13 +94,9 @@ function Enquiry() {
         <label className="grid gap-2 text-sm font-bold sm:col-span-2">{tx("Message")}{" "}<textarea name="message" className={fieldClass} rows={4} maxLength={2000} aria-invalid={Boolean(errors["message"])} aria-describedby={errors["message"] ? "enquiry-message" : undefined} placeholder={tx("Share your experience, questions or preferred dates.")} />{error("message")}</label>
         <p className="flex gap-2 rounded-lg bg-[#CFE8F1] p-3 text-sm text-[#1F3D2B] sm:col-span-2"><ShieldCheck className="size-5 shrink-0" />{" "}{tx("Your enquiry will be saved. It does not reserve a place or take payment.")}</p>
         <Turnstile action="enquiry" resetKey={mutation.submittedAt} />
-        <button className="button button--dark !text-sm sm:col-span-2" disabled={!hydrated || mutation.isPending}>{mutation.isPending ? tx("Sending…") : tx("Send enquiry")} <ArrowRight /></button>
+        <button className="button button--dark !text-sm sm:col-span-2" disabled={!hydrated || mutation.isPending}>{mutation.isPending ? tx("Sending…") : tx("Send Enquiry")} <ArrowRight /></button>
         {formError && <p className="text-sm text-red-800 sm:col-span-2" role="alert">{tx(formError)}</p>}
       </form>
-      <aside className="grid content-start gap-5" aria-label="Trek and contact information">
-        {chosen ? <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white"><TrailPhoto src={chosen.image} className="h-48 w-full object-cover" /><div className="grid gap-2 p-5"><h2 className="text-2xl">{chosen.name}</h2><p className="text-sm">{chosen.location} · {formatDuration(chosen.duration, chosen.nights)}{" · "}{" "}{chosen.difficulty}</p><Link className="inline-flex min-h-11 items-center gap-2 text-sm font-bold underline underline-offset-4" to="/treks/$slug" params={{ slug: chosen.slug }}>{tx("View trek details")}{" "}<ArrowUpRight className="size-4" /></Link></div></div> :
-          <div className="rounded-2xl bg-[#1F3D2B] p-6 text-white"><Mountain className="mb-4 size-8 text-[#CFE8F1]" /><h2 className="mb-3 text-2xl">{tx("Still choosing a trail?")}</h2><p className="mb-4 text-sm leading-relaxed">{tx("Compare the duration and difficulty of all 12 treks before you decide.")}</p><Link className="inline-flex min-h-11 items-center gap-2 text-sm font-bold underline underline-offset-4" to="/treks">{tx("Compare treks")}{" "}<ArrowUpRight className="size-4" /></Link></div>}
-        <div className="rounded-2xl border border-stone-200 bg-white p-5"><h3 className="mb-2 font-extrabold">{tx("Other ways to connect")}</h3><a className="contact-pill !text-sm" href="https://wa.me/919999999999"><MessageCircle />{" "}{tx("WhatsApp (sample number)")}</a><a className="contact-pill !text-sm" href="https://instagram.com/rawhikers/"><Instagram />{" "}{tx("Instagram")}</a></div>
-      </aside>
-    </section></>;
+    </section>
+    <Subscribe /></div>;
 }

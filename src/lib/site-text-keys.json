@@ -420,22 +420,42 @@
     ]
    },
    {
-    "name": "Page content",
+    "name": "Page wording",
     "keys": [
-     "HOME / CONTACT",
-     "COME SAY HELLO.",
-     "Questions about a trail, the weather or your first pair of trekking shoes?",
      "GET IN TOUCH",
-     "Mon–Sat, 10:00–18:00 IST",
-     "View Dehradun on the map",
-     "Leave a message",
+     "Contact",
+     "Us",
+     "Have a question, plan a trek or just say hello? We’d love to hear from you!",
+     "OUR CONTACT DETAILS",
+     "Let’s Connect",
+     "Reach out to us through any of the following channels. We’re here to help!",
+     "Call Us",
+     "Mon – Sun, 9 AM – 8 PM",
+     "Email Us",
+     "We’ll get back to you soon.",
+     "Our Office",
+     "Follow Us",
+     "Adventure Awaits!",
+     "SEND US A MESSAGE",
+     "Drop Us a Message",
+     "Fill in the form below and we’ll get back to you as soon as possible.",
      "Your name",
      "Email address",
-     "Message",
+     "Subject",
+     "Select a subject",
+     "Your Message",
      "Sending…",
-     "Send message",
+     "Send Message",
      "Your message has been saved. Thank you.",
-     "Your message will be saved for the RawHikers team."
+     "Your message will be saved for the RawHikers team.",
+     "FIND US",
+     "Our Base Location",
+     "Visit us at our office, or connect with us online.",
+     "Get Directions",
+     "Trek information",
+     "Upcoming departures",
+     "Group booking",
+     "Something else"
     ]
    }
   ]
@@ -452,7 +472,7 @@
     ]
    },
    {
-    "name": "Top of page",
+    "name": "Page wording",
     "keys": [
      "Thank you for your message.",
      "ENQUIRY RECEIVED",
@@ -460,31 +480,34 @@
      "Your enquiry has been saved. No booking was made and no payment was taken.",
      "ENQUIRY ID",
      "SUBMITTED",
-     "Explore more treks"
-    ]
-   },
-   {
-    "name": "Page content",
-    "keys": [
-     "HOME / ENQUIRY",
-     "LET'S FIND YOUR TRAIL.",
-     "Tell us what you have in mind: the route, the time of year and who’s coming along.",
-     "Your trek enquiry",
-     "Fields marked * are required.",
+     "Explore more treks",
+     "PLAN YOUR NEXT ADVENTURE",
+     "Enquiry",
+     "Have a specific trek in mind? Want more details? Drop us an enquiry and we’ll get back to you soon.",
+     "WHY ENQUIRE WITH US?",
+     "Let’s Plan Your Next Trek Together",
+     "Get personalised trek recommendations, check availability and ask any questions.",
+     "Adventure Awaits!",
+     "Enquiry Form",
+     "Fill in the details below and we’ll get back to you soon.",
      "Trek interested in *",
      "Select a trek",
      "Preferred month *",
      "Select month",
      "Number of participants *",
+     "Message",
      "Share your experience, questions or preferred dates.",
      "Your enquiry will be saved. It does not reserve a place or take payment.",
-     "Send enquiry",
-     "View trek details",
-     "Still choosing a trail?",
-     "Compare the duration and difficulty of all 12 treks before you decide.",
-     "Compare treks",
-     "Other ways to connect",
-     "WhatsApp (sample number)"
+     "Sending…",
+     "Send Enquiry",
+     "Expert Guidance",
+     "Get the best trek suggestions",
+     "Quick Response",
+     "We reply within 24 hours",
+     "Trusted by Trekkers",
+     "Be a part of our growing community",
+     "Safe & Memorable Journeys",
+     "Travel with confidence"
     ]
    }
   ]
