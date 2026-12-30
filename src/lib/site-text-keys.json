@@ -332,21 +332,22 @@
     ]
    },
    {
-    "name": "Page content",
+    "name": "Page wording",
     "keys": [
-     "HOME / UPCOMING TREKS",
-     "YOUR NEXT DEPARTURE.",
-     "Compare sample trail dates by month and difficulty. Found a trek that fits? Ask us about it.",
-     "Departure calendar",
-     "Illustrative dates only. These are not live availability listings.",
+     "PLAN AHEAD",
+     "Upcoming",
+     "Treks",
+     "Get ready for your next adventure with our upcoming treks. Enquire early and be a part of it!",
+     "All",
+     "Starting from",
+     "View Details",
+     "No matching departures. Try another filter.",
+     "New departure dates are coming soon.",
+     "Load More Treks",
+     "All regions",
      "All months",
      "All difficulties",
-     "Clear filters",
-     "departure",
-     "departures",
-     "days",
-     "No matching departures",
-     "Try another month, difficulty or trek."
+     "All durations"
     ]
    }
   ]

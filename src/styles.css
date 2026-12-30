@@ -476,3 +476,27 @@ p{text-wrap:pretty}
 @media (max-width:600px){.cx-form{grid-template-columns:1fr;padding:18px}.cx-form--enquiry header{margin:-18px -18px 0}}
 .cx .subscribe h2{color:#fff;font-size:18px;margin:0}
 .cx-form--enquiry>*{grid-column:1/-1 !important}
+
+/* Upcoming treks page */
+.up-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:20px 16px}
+.up-filters button,.up-filters select{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #e2dbcb;background:#efe9dc;font-size:14px;font-weight:700;color:#1c1917}
+.up-filters [aria-pressed=true],.up-filters select[data-active=true]{background:#1F3D2B;border-color:#1F3D2B;color:#fff}
+.up-filters option{background:#fff;color:#1c1917}
+.up-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1200px;margin:0 auto;padding:0 max(3vw,12px)}
+.up-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:370px;overflow:hidden;border-radius:12px;background:#1F3D2B;color:#fff;isolation:isolate}
+.up-card>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.up-card:hover>img{transform:scale(1.04)}
+.up-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 30%,rgb(8 18 14/.92))}
+.up-badge{position:absolute;top:16px;right:16px;padding:6px 14px;border-radius:999px;background:#1F3D2B;font-size:12px;font-weight:700}
+.up-card>div{padding:18px}
+.up-card h2,.cx .up-card h2{font-size:22px;font-weight:800;color:#fff;margin:0}
+.up-card svg{width:16px;height:16px;flex:none}
+.up-place,.up-facts,.up-facts span{display:flex;align-items:center;gap:7px}
+.up-place{font-size:14px;margin:4px 0 12px}
+.up-facts{flex-wrap:wrap;gap:8px 18px;font-size:13px;font-weight:600}
+.up-buy{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:14px}
+.up-buy small{display:block;font-size:12px}
+.up-buy b{font-size:22px;color:#ff7a1a}
+.up-buy a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:#ff7a1a;font-size:14px;font-weight:700}
+@media (max-width:760px){.up-grid{grid-template-columns:minmax(0,1fr)}.up-filters select{flex:1 1 44%}}
+.cx.up .gal-hero h1 em.inline-accent{display:block}
