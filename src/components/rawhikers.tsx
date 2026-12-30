@@ -57,8 +57,8 @@ export function Header() {
         <span className="!text-xs !tracking-[.09em]">{t("GUIDED HIMALAYAN TREKS")}</span>
         <div><a href={social.instagram} target="_blank" aria-label="Instagram"><Instagram /></a><a href={social.youtube} target="_blank" aria-label="YouTube"><Youtube /></a><a href={wa} target="_blank" aria-label="WhatsApp"><MessageCircle /></a></div>
       </div>}
-      <header className={`header ${location.pathname === "/" ? "header--over" : ""}`} data-testid={hydrated ? "site-ready" : undefined}>
-        <Logo light={location.pathname === "/"} />
+      <header className={`header ${location.pathname === "/" ? "header--over" : "header--dark"}`} data-testid={hydrated ? "site-ready" : undefined}>
+        <Logo light />
         <HeaderNav />
         <HeaderActions />
         <button className="menu min-h-11 min-w-11" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu className="mx-auto" /></button>
