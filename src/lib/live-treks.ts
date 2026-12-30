@@ -6,7 +6,7 @@ export type LiveTrek = Trek & {
   nights?: number | null;
   days: { title: string; route: string; text: string; distance: string; image: string; time: string; altitude: string }[];
   activity: string; start: string; end: string; meals: string; stay: string; preparation: [string, string][];
-  metaTitle: string; metaDescription: string;
+  category: string; metaTitle: string; metaDescription: string;
   featured: boolean; totalDistance: string; overview: string; photos: { image: string; caption: string }[];
   highlights: string[]; included: string[]; excluded: string[]; faqs: { question: string; answer: string }[];
 };
@@ -18,7 +18,7 @@ const feet = (n: number | null) => (n == null ? "" : `${n.toLocaleString("en-IN"
 export async function fetchTreks(): Promise<LiveTrek[]> {
   // Filter explicitly: a signed-in admin can also read drafts.
   const { data, error } = await (supabase as unknown as SupabaseClient).from("treks")
-    .select("*, regions(name), states(name), difficulty_levels(name), trek_months(months(name, month_number)), trek_seasons(seasons(name)), trek_images(type, sort_order, media_library(url, caption)), trek_itineraries(*), trek_highlights(*), trek_inclusions(*), trek_exclusions(*), trek_faqs(*)")
+    .select("*, regions(name), states(name), difficulty_levels(name), trek_categories(name), trek_months(months(name, month_number)), trek_seasons(seasons(name)), trek_images(type, sort_order, media_library(url, caption)), trek_itineraries(*), trek_highlights(*), trek_inclusions(*), trek_exclusions(*), trek_faqs(*)")
     .eq("status", "published").is("deleted_at", null).order("featured_order").order("created_at");
   if (error) throw error;
   return (data as R[]).map((t) => {
@@ -40,6 +40,7 @@ export async function fetchTreks(): Promise<LiveTrek[]> {
       activity: t["activity"] ?? "", start: t["start_point"] ?? "", end: t["end_point"] ?? "", meals: t["meals"] ?? "", stay: t["accommodation"] ?? "",
       preparation: ([["Fitness", "fitness"], ["Things to carry", "things_to_carry"], ["Safety", "safety"], ["Important", "important"]] as const)
         .flatMap(([heading, key]): [string, string][] => (t["preparation"]?.[key] ? [[heading, String(t["preparation"][key])]] : [])),
+      category: (t["trek_categories"]?.name ?? "") as string,
       metaTitle: t["meta_title"] ?? "", metaDescription: t["meta_description"] ?? "",
       featured: !!t["is_featured"], totalDistance: t["distance_km"] ? `${t["distance_km"]} km` : "", overview: t["overview"] ?? "",
       photos: images.filter((i) => i["media_library"]?.url).map((i) => ({ image: i["media_library"].url, caption: i["media_library"].caption ?? "" })),
@@ -81,4 +82,37 @@ export async function fetchAbout() {
     const [heading = "", ...body] = part.split("\n");
     return [heading.trim(), body.join("\n").trim()] as const;
   });
+}
+
+export type Lookups = { states: string[]; regions: string[]; difficulties: string[]; categories: string[]; durations: { name: string; min: number; max: number }[] };
+
+// Every filter choice from the admin lists, whether or not a trek uses it yet.
+export async function fetchLookups(): Promise<Lookups> {
+  const read = async (table: string, order: string) => {
+    const { data, error } = await db.from(table).select("*").order(order);
+    if (error) throw error;
+    return (data ?? []) as R[];
+  };
+  const [states, regions, difficulties, categories, durations] = await Promise.all([read("states", "sort_order"), read("regions", "sort_order"), read("difficulty_levels", "sort_order"), read("trek_categories", "sort_order"), read("duration_categories", "min_days")]);
+  const names = (rows: R[]) => rows.map((r) => r["name"] as string);
+  return { states: names(states), regions: names(regions), difficulties: names(difficulties).map((n) => n.replace("-", "–")), categories: names(categories), durations: durations.map((d) => ({ name: d["name"], min: d["min_days"], max: d["max_days"] })) };
+}
+
+export const altitudeBands = [
+  { name: "Below 10,000 ft", min: 0, max: 9999 }, { name: "10,000 – 12,000 ft", min: 10000, max: 11999 },
+  { name: "12,000 – 14,000 ft", min: 12000, max: 13999 }, { name: "14,000 ft and above", min: 14000, max: 99999 },
+];
+
+const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// ["Dec","Jan","Feb"] reads as "Dec – Feb"; separate seasons are listed apart.
+export function monthRange(names: string[]) {
+  const has = shortMonths.map((m) => names.includes(m));
+  if (has.every(Boolean)) return "All year";
+  const runs = shortMonths.flatMap((_, start) => {
+    if (!has[start] || has[(start + 11) % 12]) return [];
+    let end = start;
+    while (has[(end + 1) % 12]) end = (end + 1) % 12;
+    return [end === start ? shortMonths[start]! : `${shortMonths[start]} – ${shortMonths[end]}`];
+  });
+  return runs.join(", ");
 }

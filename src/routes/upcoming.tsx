@@ -4,7 +4,7 @@ import { ArrowRight, CalendarDays, Clock3, MapPin, Mountain, RefreshCw } from "l
 import { z } from "zod";
 import { Subscribe } from "@/components/community";
 import { PageBanner } from "@/components/page-banner";
-import { fetchDepartures } from "@/lib/live-treks";
+import { fetchDepartures, fetchLookups } from "@/lib/live-treks";
 import { seo } from "@/lib/seo";
 import { useText } from "@/lib/site-text";
 import { formatDuration } from "@/lib/trek-rules";
@@ -15,7 +15,10 @@ const levels = ["Easy", "Easy–Moderate", "Moderate", "Difficult", "Challenging
 const optional = z.string().optional();
 
 export const Route = createFileRoute("/upcoming")({
-  loader: () => fetchDepartures(),
+  loader: async () => {
+    const [departures, lookups] = await Promise.all([fetchDepartures(), fetchLookups()]);
+    return { departures, lookups };
+  },
   validateSearch: z.object({ region: optional, month: optional, difficulty: optional, duration: optional, trek: optional }),
   head: ({ matches }) => seo(matches, { meta: [{ title: "Upcoming Treks | RawHikers" }, { name: "description", content: "Compare upcoming trekking departure dates and find your next mountain adventure." }, { property: "og:title", content: "Upcoming Treks | RawHikers" }, { property: "og:description", content: "Compare upcoming trekking departure dates and find your next mountain adventure." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Upcoming,
@@ -23,24 +26,24 @@ export const Route = createFileRoute("/upcoming")({
 
 function Upcoming() {
   const tx = useText();
-  const departures = Route.useLoaderData();
+  const { departures, lookups } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [limit, setLimit] = useState(4);
   const length = (d: (typeof departures)[number]) => formatDuration(d.duration, d.nights);
   const set = (key: string, value: string) => { setLimit(4); void navigate({ search: { ...search, [key]: value || undefined }, resetScroll: false }); };
 
-  // Each filter only offers values that some departure actually has.
   const filters = [
-    { key: "region", label: "All regions", options: [...new Set(departures.map((d) => d.state))].filter(Boolean).sort() },
-    { key: "month", label: "All months", options: months.filter((_, i) => departures.some((d) => d.month === i)) },
-    { key: "difficulty", label: "All difficulties", options: levels.filter((l) => departures.some((d) => d.difficulty === l)) },
-    { key: "duration", label: "All durations", options: [...new Set([...departures].sort((a, b) => a.duration - b.duration).map(length))] },
+    { key: "region", label: "All regions", options: lookups.states },
+    { key: "month", label: "All months", options: months },
+    { key: "difficulty", label: "All difficulties", options: lookups.difficulties },
+    { key: "duration", label: "All durations", options: lookups.durations.map((d) => d.name) },
   ] as const;
+  const range = lookups.durations.find((d) => d.name === search.duration);
 
   const shown = departures.filter((d) =>
     (!search.region || d.state === search.region) && (!search.month || months[d.month] === search.month) &&
-    (!search.difficulty || d.difficulty === search.difficulty) && (!search.duration || length(d) === search.duration) &&
+    (!search.difficulty || d.difficulty === search.difficulty) && (!search.duration || (!!range && d.duration >= range.min && d.duration <= range.max)) &&
     (!search.trek || d.slug === search.trek));
   const filtering = Object.values(search).some(Boolean);
 

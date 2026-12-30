@@ -500,3 +500,42 @@ p{text-wrap:pretty}
 .up-buy a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:#ff7a1a;font-size:14px;font-weight:700}
 @media (max-width:760px){.up-grid{grid-template-columns:minmax(0,1fr)}.up-filters select{flex:1 1 44%}}
 .cx.up .gal-hero h1 em.inline-accent{display:block}
+
+/* One menu bar on every page, a little larger and bolder. */
+.header.header--over{background:linear-gradient(rgb(8 20 34/.82),rgb(8 20 34/.35) 70%,transparent)}
+.head-nav{gap:34px}
+.head-nav a,.head-nav button{font-size:16px;font-weight:700}
+.head-actions>button svg{width:26px;height:26px;stroke-width:2.6}
+.head-cta{font-size:15px;min-height:46px;padding:0 24px}
+.gal-hero{padding-top:118px}
+.story-hero{padding-top:118px}
+.story-script{top:104px}
+@media (max-width:700px){.story-hero{padding:0 0 110px}.story-hero>img{height:300px}}
+/* Explore treks */
+.ex{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;max-width:1280px;margin:0 auto;padding:18px max(2.5vw,12px) 40px;align-items:start}
+.ex-filter{padding:16px;border-radius:12px;background:#f2ecdf}
+.ex-filter h2{font-size:26px}
+.ex-filter>p{font-size:13px;margin-bottom:8px}
+.ex-filter label{display:flex;align-items:center;gap:14px;padding:9px 0;border-top:1px solid #ddd5c4;font-size:14px;font-weight:700}
+.ex-filter label>svg{width:24px;height:24px;flex:none;color:#1F3D2B}
+.ex-filter label span{display:grid;flex:1;min-width:0}
+.ex-filter select{width:100%;min-height:32px;background:transparent;font-size:12.5px;font-weight:400}
+.ex-filter>button,.ex-help a{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:10px;border-radius:999px;border:1px solid #1F3D2B;font-size:14px;font-weight:700}
+.ex-filter>button svg{width:17px;height:17px}
+.ex-filter .ex-apply{background:#1F3D2B;color:#fff}
+.ex-help{margin-top:12px;padding:18px;border-radius:12px;background:linear-gradient(160deg,#1F3D2B,#14251a);color:#fff}
+.ex-help b{font-size:17px}
+.ex-help p{font-size:13px;margin:4px 0}
+.ex-help a{border-color:#fff}
+.ex-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:15px}
+.ex-bar em{font-style:normal;color:#e8690b}
+.ex-bar select{margin-left:8px;min-height:40px;padding:0 12px;border:1px solid #d6cfbf;border-radius:8px;background:#faf6ee}
+.ex-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ex-grid .up-card{min-height:300px}
+.ex-grid .up-card>div{padding:14px}
+.cx .ex-grid .up-card h2{font-size:18px}
+.ex-grid .up-facts{gap:6px 10px;font-size:12px}
+.ex-grid .up-buy b{font-size:19px}
+.ex-grid .up-buy a.ex-go{width:40px;min-height:40px;padding:0;justify-content:center}
+@media (max-width:1100px){.ex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.ex{grid-template-columns:minmax(0,1fr)}.ex-grid{grid-template-columns:minmax(0,1fr)}}

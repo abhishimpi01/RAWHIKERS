@@ -239,33 +239,41 @@
     ]
    },
    {
-    "name": "Top of page",
+    "name": "Page wording",
     "keys": [
-     "budget"
-    ]
-   },
-   {
-    "name": "Page content",
-    "keys": [
-     "HOME / EXPLORE TREKS",
-     "FIND YOUR TRAIL.",
-     "From a weekend on the Sahyadri trails to a week crossing Himalayan passes. Find a route that suits your pace.",
-     "Trek, location or region",
-     "Filters",
-     "Filter treks",
-     "Show",
-     "trek",
-     "treks",
-     "TREK",
-     "FOUND",
-     "Recommended",
-     "Price: low to high",
-     "Price: high to low",
-     "Shortest duration",
-     "Clear all",
-     "No treks match",
-     "Try removing a filter or searching a different region.",
-     "Reset search and filters"
+     "EXPLORE THE HIMALAYAS",
+     "Explore",
+     "Treks",
+     "Discover our handpicked treks across the Himalayas and choose your next adventure.",
+     "FILTER YOUR TREK",
+     "Find Your Perfect Trek",
+     "Use the filters to narrow down your search and find the ideal trek.",
+     "Apply Filters",
+     "Reset Filters",
+     "Still Confused?",
+     "Talk to our trek experts for personalised recommendations.",
+     "Contact Us",
+     "Matching treks",
+     "Showing all treks",
+     "Sort by:",
+     "Starting from",
+     "No treks match these filters. Try resetting them.",
+     "Load More Treks",
+     "Region",
+     "Duration",
+     "Difficulty",
+     "Category",
+     "Max Altitude",
+     "State",
+     "Select Region",
+     "Select Duration",
+     "Select Difficulty",
+     "Select Category",
+     "Select Max Altitude",
+     "Select State",
+     "Popular",
+     "Upcoming",
+     "Popularity"
     ]
    }
   ]

@@ -53,11 +53,7 @@ export function Header() {
   useEffect(() => setOpen(false), [location.pathname]);
   return (
     <>
-      {location.pathname !== "/" && <div className="topbar">
-        <span className="!text-xs !tracking-[.09em]">{t("GUIDED HIMALAYAN TREKS")}</span>
-        <div><a href={social.instagram} target="_blank" aria-label="Instagram"><Instagram /></a><a href={social.youtube} target="_blank" aria-label="YouTube"><Youtube /></a><a href={wa} target="_blank" aria-label="WhatsApp"><MessageCircle /></a></div>
-      </div>}
-      <header className={`header ${location.pathname === "/" ? "header--over" : "header--dark"}`} data-testid={hydrated ? "site-ready" : undefined}>
+            <header className={`header ${["/", "/treks", "/upcoming", "/gallery", "/about", "/contact", "/enquiry"].includes(location.pathname.replace(/(.)\/$/, "$1")) ? "header--over" : "header--dark"}`} data-testid={hydrated ? "site-ready" : undefined}>
         <Logo light />
         <HeaderNav />
         <HeaderActions />
