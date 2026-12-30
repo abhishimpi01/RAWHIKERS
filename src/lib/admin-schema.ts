@@ -30,7 +30,7 @@ export const groups: Record<string, Record<string, Table>> = {
   },
   Media: {
     media_library: { label: "Media folders", fields: "url:image!, alt_text, caption" },
-    gallery_items: { label: "Gallery", fields: "media_id:@media_library!, category!, caption, trek_id:@treks, sort_order:num, is_published:bool" },
+    gallery_items: { label: "Gallery", fields: "media_id:@media_library!, category:Treks|Groups|Moments|Activities|Client Stories!, caption, trek_id:@treks, sort_order:num, is_published:bool" },
   },
   Lists: {
     regions: list("Regions"), states: list("States"), difficulty_levels: list("Difficulty"), seasons: list("Seasons"),

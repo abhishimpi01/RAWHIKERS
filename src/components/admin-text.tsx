@@ -54,9 +54,9 @@ export function SiteText() {
             <details className="rounded-md border bg-white p-3">
               <summary className="min-h-8 cursor-pointer font-bold">Why RawHikers and Our Journey pictures</summary>
               <div className="mt-3 grid gap-4">
-                {["about-hero-image", "stories-image", "why-image-side", ...[1, 2, 3, 4, 5].map((n) => `why-image-${n}`), ...[1, 2, 3, 4, 5, 6].map((n) => `journey-image-${n}`)].map((n) => (
+                {["gallery-hero-image", "about-hero-image", "stories-image", "why-image-side", ...[1, 2, 3, 4, 5].map((n) => `why-image-${n}`), ...[1, 2, 3, 4, 5, 6].map((n) => `journey-image-${n}`)].map((n) => (
                   <div key={n} className="grid gap-1">
-                    <b>{n.replace("about-hero-image", "About page photo").replace("stories-image", "Testimonials background").replace("why-image-", "Why card ").replace("journey-image-", "Journey step ")}</b>
+                    <b>{n.replace("gallery-hero-image", "Gallery page photo").replace("about-hero-image", "About page photo").replace("stories-image", "Testimonials background").replace("why-image-", "Why card ").replace("journey-image-", "Journey step ")}</b>
                     {values[n] && <img src={values[n]} alt="" className="max-h-24 w-fit rounded" />}
                     <Upload name="avatar" onError={setStatus} onDone={(url) => set(n, url)} />
                   </div>

@@ -363,18 +363,21 @@
     ]
    },
    {
-    "name": "Page content",
+    "name": "Heading, filters and buttons",
     "keys": [
-     "HOME / GALLERY",
-     "PROOF WE WERE THERE.",
-     "Cold mornings, long climbs and the moments between the obvious ones.",
-     "The trail archive",
-     "photo",
-     "in this view",
-     "Filter by trek",
-     "No photos match these filters",
-     "Try a different category or trek.",
-     "Reset filters"
+     "OUR GALLERY",
+     "Moments That",
+     "Matter",
+     "Trek memories, happy faces and unforgettable journeys with RawHikers.",
+     "All",
+     "Treks",
+     "Groups",
+     "Moments",
+     "Activities",
+     "Client Stories",
+     "Load More Photos",
+     "No photos in this category yet.",
+     "Show all treks"
     ]
    }
   ]
