@@ -124,16 +124,6 @@
     ]
    },
    {
-    "name": "2. Top trekking routes",
-    "keys": [
-     "CURATED FOR THE CURIOUS",
-     "TOP TREKKING ROUTES",
-     "Tried, loved and remembered—our most storied trails across the Indian Himalayas.",
-     "Featured",
-     "By region"
-    ]
-   },
-   {
     "name": "3. Why RawHikers",
     "keys": [
      "Real Adventures",
@@ -162,26 +152,6 @@
      "Autumn",
      "Winter",
      "TREKS"
-    ]
-   },
-   {
-    "name": "5. Explore by difficulty",
-    "keys": [
-     "FIND YOUR EDGE",
-     "EXPLORE BY DIFFICULTY",
-     "Easy",
-     "Easy–Moderate",
-     "Moderate",
-     "Difficult",
-     "Challenging"
-    ]
-   },
-   {
-    "name": "6. Upcoming treks",
-    "keys": [
-     "PLAN YOUR SEASON",
-     "UPCOMING TREKS",
-     "View all departures"
     ]
    },
    {
@@ -223,6 +193,35 @@
      "Get trek updates, stories and more.",
      "Enter your email",
      "Subscribe"
+    ]
+   },
+   {
+    "name": "Difficulty and upcoming treks",
+    "keys": [
+     "EXPLORE BY DIFFICULTY",
+     "Find Your",
+     "Perfect Trek",
+     "Whether you’re a beginner or an experienced trekker, we have the right trek for you.",
+     "UPCOMING TREKS",
+     "Your Next",
+     "Adventure Awaits",
+     "Check out our latest departures and be a part of the RawHikers community.",
+     "View All Treks",
+     "Upcoming",
+     "Starting from",
+     "New departure dates are coming soon.",
+     "Easy",
+     "Moderate",
+     "Difficult",
+     "Easy Treks",
+     "Moderate Treks",
+     "Difficult Treks",
+     "Perfect for beginners and nature lovers.",
+     "A great balance of challenge and adventure.",
+     "For seasoned trekkers seeking more challenge.",
+     "Explore Easy Treks",
+     "Explore Moderate Treks",
+     "Explore Difficult Treks"
     ]
    }
   ]
