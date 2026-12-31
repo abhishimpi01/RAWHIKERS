@@ -1,6 +1,6 @@
+import { HomeSection, homeSections } from "@/components/admin-home";
 import { ChapterManager } from "@/components/admin-chapters";
 import { MediaFolders } from "@/components/admin-media";
-import { BannerManager } from "@/components/admin-banners";
 import { type Folder, TrekFolders } from "@/components/admin-treks";
 import { SiteText } from "@/components/admin-text";
 import { Upload } from "@/components/admin-upload";
@@ -103,19 +103,24 @@ function Manager() {
       <div className="grid md:grid-cols-[15rem_1fr]">
       <nav className="bg-[#1F3D2B] p-4 text-white" aria-label="Content">
         <button aria-current={table === "site_text"} className="mb-3 block min-h-11 w-full rounded px-2 text-left text-sm font-bold aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => setTable("site_text")}>Website text</button>
-        <button aria-current={table === "banners"} className="mb-3 block min-h-11 w-full rounded px-2 text-left text-sm font-bold aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => setTable("banners")}>Homepage banners</button>
         <button aria-current={table === "chapters"} className="mb-3 block min-h-11 w-full rounded px-2 text-left text-sm font-bold aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => setTable("chapters")}>About chapters</button>
+        <details open className="mb-3">
+          <summary className="min-h-9 cursor-pointer text-sm font-bold text-[#CFE8F1]">Homepage</summary>
+          {[...Object.entries(homeSections).map(([key, s]) => [key, s.label] as const), ["testimonials", "Testimonials"] as const].map(([key, label]) => (
+            <button key={key} aria-current={key === table} className="block min-h-9 w-full rounded px-2 text-left text-sm aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => { setTable(key); setEditing(null); setSearch(""); }}>{label}</button>
+          ))}
+        </details>
         {Object.entries(groups).map(([group, items]) => (
           <details key={group} open={group === "Inbox" || table in items} className="mb-3">
             <summary className="min-h-9 cursor-pointer text-sm font-bold text-[#CFE8F1]">{group}</summary>
-            {Object.entries(items).map(([key, t]) => (
+            {Object.entries(items).filter(([key]) => key !== "testimonials").map(([key, t]) => (
               <button key={key} aria-current={key === table} className="block min-h-9 w-full rounded px-2 text-left text-sm aria-[current=true]:bg-white aria-[current=true]:text-[#1F3D2B]" onClick={() => { setTable(key); setEditing(null); setSearch(""); setFolder({ state: "", trek: "" }); }}>{t.label}</button>
             ))}
           </details>
         ))}
       </nav>
       <main className="grid content-start gap-4 p-5">
-        {table === "chapters" ? <ChapterManager /> : table === "media_library" ? <MediaFolders /> : table === "banners" ? <BannerManager /> : table === "site_text" ? <SiteText /> : table in groups["Treks"]! ? <><h1 className="text-2xl">{config.label}</h1><TrekFolders key={table} table={table} folder={folder} setFolder={setFolder} Editor={Editor} /></> : <>
+        {table in homeSections ? <HomeSection key={table} id={table} /> : table === "chapters" ? <ChapterManager /> : table === "media_library" ? <MediaFolders /> : table === "site_text" ? <SiteText /> : table in groups["Treks"]! ? <><h1 className="text-2xl">{config.label}</h1><TrekFolders key={table} table={table} folder={folder} setFolder={setFolder} Editor={Editor} /></> : <>
         <h1 className="text-2xl">{config.label}</h1>
         {notice && !editing && <p role="status" className="rounded-md bg-green-100 px-3 py-2 text-sm text-green-900">{notice}</p>}
         {editing ? (

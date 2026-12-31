@@ -1,3 +1,4 @@
+import { SeasonCards } from "@/components/season-cards";
 import { DifficultyCards, NextDepartures } from "@/components/home-picks";
 import { Subscribe } from "@/components/community";
 import { Journey } from "@/components/journey";
@@ -12,15 +13,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useText } from "@/lib/site-text";
 import { fetchDepartures, fetchGallery, fetchTreks } from "@/lib/live-treks";
 
-import { ArrowRight, ArrowUpRight, Camera as Instagram, Mountain, Star, Users } from "lucide-react";
+import { ArrowRight, Camera as Instagram, Mountain, Star, Users } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
-import heroAsset from "@/assets/rawhikers-hero.png.asset.json";
 import trailAsset from "@/assets/rawhikers-trail.png.asset.json";
 import logoDark from "@/assets/rawhikers-logo-dark.png.asset.json";
 import logoLight from "@/assets/rawhikers-logo-light.png.asset.json";
 const inr = (n: number) => new Intl.NumberFormat("en-IN").format(n);
-import { SectionHead } from "@/components/rawhikers";
+
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
@@ -39,7 +39,7 @@ function Home() {
   const t = useText();
   const { treks, upcoming, testimonials, banners } = Route.useLoaderData();
   return <div className="[&_.button]:min-h-11 [&_.button]:!text-sm [&_.pills_button]:min-h-11 [&_.pills_button]:!text-sm [&_.difficulty__chips_button]:min-h-11 [&_.difficulty__chips_button]:!text-sm">
-    <HeroSlider banners={banners ?? defaultBanners(tx)} tagline={tx("Explore. Connect. Belong.")}>
+    <HeroSlider banners={banners ?? defaultBanners(tx)}>
       <ul className="hero-trust">
         {([[Mountain, tx("Since 2018"), tx("2,000+ trekkers")], [Users, tx("28K"), tx("Instagram followers")], [Star, tx("4.9/5"), tx("186 reviews")]] as const).map(([Icon, big, small]) => (
           <li key={small}><Icon /><span><b>{big}</b>{small}</span></li>
@@ -52,10 +52,7 @@ function Home() {
 
     <WhySection images={treks.map(t => t.image).filter(Boolean)} />
 
-    <section className="section season-section">
-      <SectionHead eyebrow={t("THE MOUNTAINS KEEP CHANGING")} title={t("EXPLORE BY SEASON")} />
-      <div className="season-grid">{["Spring", "Summer", "Monsoon", "Autumn", "Winter"].map((s, i) => <Link className="!transition !duration-300 hover:shadow-xl hover:ring-4 hover:ring-[#1F3D2B]/40 hover:brightness-110 motion-safe:hover:!-translate-y-1" to="/treks" search={{ season: s }} key={s} style={{ backgroundImage: `url(${treks[[4, 1, 2, 11, 0][i]! % (treks.length || 1)]?.image}), url(${t(heroAsset.url)})` }}><span>{tx(s)}</span><small>{treks.filter(t => t.season === s).length}{" "}{tx("TREKS")}{" "}<ArrowUpRight /></small></Link>)}</div>
-    </section>
+    <SeasonCards treks={treks} />
 
     <DifficultyCards treks={treks} />
 

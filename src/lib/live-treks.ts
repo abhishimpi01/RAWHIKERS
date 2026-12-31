@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Trek } from "./trek-data";
 
 export type LiveTrek = Trek & {
+  seasons: string[];
   nights?: number | null;
   days: { title: string; route: string; text: string; distance: string; image: string; time: string; altitude: string }[];
   activity: string; start: string; end: string; meals: string; stay: string; preparation: [string, string][];
@@ -29,6 +30,7 @@ export async function fetchTreks(): Promise<LiveTrek[]> {
       difficulty: (t["difficulty_levels"]?.name ?? "Moderate").replace("-", "–"),
       altitude: t["max_altitude_label"] ?? feet(t["max_altitude_ft"]),
       months: sorted(t["trek_months"].map((m: R) => m["months"]), "month_number").map((m) => m["name"]),
+      seasons: (t["trek_seasons"] as R[]).map((x) => x["seasons"]?.name as string),
       season: t["trek_seasons"][0]?.seasons.name ?? "",
       image: (images.find((i) => i["type"] === "cover") ?? images[0])?.["media_library"]?.url ?? "",
       summary: t["short_description"] ?? "",

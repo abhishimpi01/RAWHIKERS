@@ -2,7 +2,7 @@ import { type ReactNode, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Banner } from "@/lib/banners";
 
-export function HeroSlider({ banners, tagline, children }: { banners: Banner[]; tagline: string; children: ReactNode }) {
+export function HeroSlider({ banners, children }: { banners: Banner[]; children: ReactNode }) {
   const [index, setIndex] = useState(0);
   const [touch, setTouch] = useState(0);
   const count = banners.length;
@@ -27,10 +27,8 @@ export function HeroSlider({ banners, tagline, children }: { banners: Banner[]; 
         </div>
       </div>
       {count > 1 && [-1, 1].map((step) => (
-        <button key={step} aria-label={step < 0 ? "Previous banner" : "Next banner"} onClick={() => move(step)} className={`absolute bottom-24 z-20 grid size-11 place-items-center rounded-full bg-white/90 text-[#1F3D2B] shadow sm:bottom-28 ${step < 0 ? "right-20" : "right-5"}`}>{step < 0 ? <ArrowLeft /> : <ArrowRight />}</button>
+        <button key={step} type="button" aria-label={step < 0 ? "Previous banner" : "Next banner"} onClick={() => move(step)} className={`banner-arrow ${step < 0 ? "left-2 sm:left-5" : "right-2 sm:right-5"}`}>{step < 0 ? <ArrowLeft /> : <ArrowRight />}</button>
       ))}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" precedence="default" />
-      <p className="hero-script" aria-hidden="true">{tagline}</p>
       {children}
       <svg className="hero-edge" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 60 18 110 14 190 30 260 27 340 42 420 38 500 50 590 44 690 54 780 46 860 52 950 40 1030 44 1100 30 1160 32 1200 22V60H0Z" /></svg>
     </section>

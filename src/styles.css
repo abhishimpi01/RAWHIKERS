@@ -582,3 +582,30 @@ p{text-wrap:pretty}
 .next-go{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#e8690b;color:#fff}
 @media (max-width:980px){.next{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.levels-grid{grid-template-columns:minmax(0,1fr)}.level-card{min-height:250px}.next-row{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:0 14px 14px 0}.next-photo{grid-column:1/-1;margin-right:-14px;height:160px}.next-info,.next-price{grid-column:1/-1;padding:0 0 0 14px;border:0}.next-go{grid-column:2;grid-row:3}.next-price{grid-column:1;grid-row:3}}
+
+/* Image banners: whole picture, button on it, arrows at the two sides. */
+.banner{position:relative;background:#14251a}
+.banner-cta{position:absolute;left:6vw;bottom:12%;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 26px;border-radius:999px;background:#ff7a1a;color:#fff;font-weight:700;font-size:14px}
+.banner-arrow{position:absolute;top:50%;z-index:20;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgb(255 255 255/.92);color:#1F3D2B;box-shadow:0 2px 10px rgb(0 0 0/.3);transform:translateY(-50%)}
+.hero-trust.hero-trust--strip{position:static;justify-content:center;padding:18px 16px;background:#14251a}
+@media (max-width:700px){.banner-cta{left:50%;transform:translateX(-50%);bottom:6px;min-height:34px;padding:0 14px;font-size:12px;white-space:nowrap}.banner-arrow{width:32px;height:32px}.banner{padding-top:76px}}
+/* Homepage rhythm: full-width difficulty, seasons on a light band. */
+.levels{padding:0}
+.levels-panel{max-width:none;border-radius:0;padding:56px max(6vw,16px)}
+.levels-panel>header,.levels-grid{max-width:1240px;margin-left:auto;margin-right:auto}
+.levels-grid{margin-top:26px}
+.level-card{min-height:380px}
+.seasons{padding:56px max(6vw,16px);background:#f7f4ec}
+.seasons header,.seasons>div{max-width:1240px;margin:0 auto}
+.seasons header span{color:#e8690b;font-size:13px;font-weight:800}
+.seasons h2{font-size:clamp(2rem,3.4vw,3rem);font-weight:800;color:#14251a;margin:4px 0 22px}
+.seasons>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+.seasons a{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:320px;overflow:hidden;padding:18px;border-radius:12px;background:#1F3D2B;color:#fff}
+.seasons img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.seasons a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 45%,rgb(6 14 10/.9))}
+.seasons a:hover img{transform:scale(1.06)}
+.seasons b{font-size:24px}
+.seasons small{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.section.cta{background:#1F3D2B}
+.cta{background:#1F3D2B !important}
+@media (max-width:700px){.hero-slide{padding-left:48px;padding-right:48px}.banner-arrow{left:6px}.banner-arrow.right-2{left:auto;right:6px}}

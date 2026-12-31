@@ -1,5 +1,4 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Camera, MapPin, Mountain, ShieldCheck, Trees, Users } from "lucide-react";
+import { Camera, MapPin, Mountain, ShieldCheck, Trees, Users } from "lucide-react";
 import { useText } from "@/lib/site-text";
 
 // Each picture can be replaced in /admin → Website text → Home.
@@ -24,15 +23,15 @@ export function WhySection({ images }: { images: string[] }) {
       </div>
       <div className="why2-grid">
         {cards.map(([title, copy, Icon], i) => (
-          <Link key={title} to="/about" className="why2-card">
+          <article key={title} className="why2-card">
             <img src={picture(i)} alt="" loading="lazy" />
             <span className="why2-body">
               <span className="why2-icon"><Icon /></span>
               <b>{title}</b>
               <span>{copy}</span>
-              <i aria-hidden="true"><ArrowRight /></i>
+              
             </span>
-          </Link>
+          </article>
         ))}
       </div>
       <div className="why2-trail" aria-hidden="true"><MapPin /></div>
