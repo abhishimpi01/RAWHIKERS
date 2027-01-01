@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Trek } from "./trek-data";
 
 export type LiveTrek = Trek & {
+  wasPrice?: number; offerLabel?: string; offerEnds?: string | undefined; offer: { offerPrice: number | null; offerLabel: string; offerStarts: string | null; offerEnds: string | null };
   seasons: string[];
   nights?: number | null;
   days: { title: string; route: string; text: string; distance: string; image: string; time: string; altitude: string }[];
@@ -24,8 +25,9 @@ export async function fetchTreks(): Promise<LiveTrek[]> {
   if (error) throw error;
   return (data as R[]).map((t) => {
     const images = sorted(t["trek_images"]);
+    const offer = { offerPrice: t["offer_price"] as number | null, offerLabel: (t["offer_label"] ?? "") as string, offerStarts: t["offer_starts"] as string | null, offerEnds: t["offer_ends"] as string | null };
     return {
-      slug: t["slug"], name: t["name"], location: t["location"], price: t["starting_price"], duration: t["duration_days"], nights: t["duration_nights"] as number | null,
+      offer, slug: t["slug"], name: t["name"], location: t["location"], ...offerPrice(t["starting_price"], offer), duration: t["duration_days"], nights: t["duration_nights"] as number | null,
       region: t["regions"]?.name ?? "", state: t["states"]?.name ?? "",
       difficulty: (t["difficulty_levels"]?.name ?? "Moderate").replace("-", "–"),
       altitude: t["max_altitude_label"] ?? feet(t["max_altitude_ft"]),
@@ -66,7 +68,7 @@ export async function fetchDepartures(treks?: LiveTrek[]) {
     const trek = list.find((t) => t.slug === d["treks"]?.slug);
     if (!trek) return [];
     const startDate = new Date(`${d["start_date"]}T00:00:00`);
-    return [{ ...trek, price: d["price"] ?? trek.price, id, startDate, month: startDate.getMonth(), start: label.format(startDate), end: label.format(new Date(`${d["end_date"]}T00:00:00`)) }];
+    return [{ ...trek, wasPrice: undefined, ...offerPrice(d["price"] ?? trek.wasPrice ?? trek.price, trek.offer), id, startDate, month: startDate.getMonth(), start: label.format(startDate), end: label.format(new Date(`${d["end_date"]}T00:00:00`)) }];
   });
 }
 
@@ -117,4 +119,11 @@ export function monthRange(names: string[]) {
     return [end === start ? shortMonths[start]! : `${shortMonths[start]} – ${shortMonths[end]}`];
   });
   return runs.join(", ");
+}
+
+// An offer applies only when it is cheaper and today (India time) falls inside its dates.
+export function offerPrice(base: number, trek: { offerPrice?: number | null; offerLabel?: string; offerStarts?: string | null; offerEnds?: string | null }) {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const live = trek.offerPrice != null && trek.offerPrice < base && (!trek.offerStarts || trek.offerStarts <= today) && (!trek.offerEnds || trek.offerEnds >= today);
+  return live ? { price: trek.offerPrice!, wasPrice: base, offerLabel: trek.offerLabel || "Special offer", offerEnds: trek.offerEnds ?? undefined } : { price: base };
 }

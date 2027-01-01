@@ -1,3 +1,4 @@
+import { Was } from "@/components/offer";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, Clock3, Gauge, MapPin, Mountain, RefreshCw, Search, Tag } from "lucide-react";
@@ -103,7 +104,7 @@ function Explore() {
                         {t.altitude && <span><Mountain />{t.altitude}</span>}
                       </p>
                       <div className="up-buy">
-                        <span><small>{tx("Starting from")}</small><b>₹{inr(t.price)} /-</b></span>
+                        <span><small>{tx("Starting from")}</small><b><Was of={t} />₹{inr(t.price)} /-</b></span>
                         <Link to="/treks/$slug" params={{ slug: t.slug }} className="ex-go" aria-label={`View ${t.name}`}><ArrowRight /></Link>
                       </div>
                     </div>

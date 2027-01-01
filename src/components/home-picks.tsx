@@ -1,3 +1,4 @@
+import { Was } from "@/components/offer";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, Clock3, MapPin, Mountain } from "lucide-react";
 import type { fetchDepartures, LiveTrek } from "@/lib/live-treks";
@@ -60,7 +61,7 @@ export function NextDepartures({ departures }: { departures: Awaited<ReturnType<
               <p><MapPin />{d.location}</p>
               <p><span><CalendarDays />{d.start} – {d.end}</span><span><Clock3 />{formatDuration(d.duration, d.nights)}</span>{d.altitude && <span><Mountain />{d.altitude}</span>}</p>
             </div>
-            <div className="next-price"><small>{t("Starting from")}</small><b>₹{inr(d.price)} /-</b></div>
+            <div className="next-price"><small>{t("Starting from")}</small><b><Was of={d} />₹{inr(d.price)} /-</b></div>
             <Link to="/treks/$slug" params={{ slug: d.slug }} aria-label={`View ${d.name}`} className="next-go"><ArrowRight /></Link>
           </article>
         ))}

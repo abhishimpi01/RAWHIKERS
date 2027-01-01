@@ -193,6 +193,11 @@ function Editor({ table, row, refs, hide = [], onDone, onCancel }: { hide?: stri
     if (row.id && !Object.keys(payload).length) return onCancel();
     if (values["start_date"] && values["end_date"] && values["end_date"] < values["start_date"]) return setError("End date can’t be before the start date.");
     if (values["rating"] && !(Number(values["rating"]) >= 1 && Number(values["rating"]) <= 5)) return setError("Rating must be between 1 and 5 stars.");
+    if (values["offer_price"]) {
+      if (Number(values["offer_price"]) >= Number(values["starting_price"])) return setError("The offer price must be lower than the starting price.");
+      if (!values["offer_starts"] || !values["offer_ends"]) return setError("Give the offer a start date and an end date.");
+    }
+    if (values["offer_starts"] && values["offer_ends"] && values["offer_ends"] < values["offer_starts"]) return setError("The offer can’t end before it starts.");
     void run(() => row.id ? db.from(table).update(payload).eq("id", row.id).select("id") : db.from(table).insert(payload).select("id"));
   };
 

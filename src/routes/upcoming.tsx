@@ -1,3 +1,4 @@
+import { Was } from "@/components/offer";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, Clock3, MapPin, Mountain, RefreshCw } from "lucide-react";
@@ -75,7 +76,7 @@ function Upcoming() {
                   {d.altitude && <span><Mountain />{d.altitude}</span>}
                 </p>
                 <div className="up-buy">
-                  <span><small>{tx("Starting from")}</small><b>₹{inr(d.price)} /-</b></span>
+                  <span><small>{tx("Starting from")}</small><b><Was of={d} />₹{inr(d.price)} /-</b></span>
                   <Link to="/treks/$slug" params={{ slug: d.slug }}>{tx("View Details")} <ArrowRight className="size-4" /></Link>
                 </div>
               </div>
